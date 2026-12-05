@@ -2511,7 +2511,7 @@ const COIL_ENGINE = (function () {
   const E = COIL_ENGINE, isNum = E.isNum, clamp = E.clamp;
   // how many tickers a list holds (the scan list, Ready, Top and your own lists)
   const LIST_MAX = 100;
-  const VERSION = '1.30.72';
+  const VERSION = '1.30.73';
 
   // ───────────────────────── storage ─────────────────────────
   const hasGM = typeof GM_getValue === 'function' && typeof GM_setValue === 'function';
@@ -2539,15 +2539,20 @@ const COIL_ENGINE = (function () {
     + 'UNH,JNJ,LLY,ABBV,MRK,PFE,TMO,JPM,BAC,WFC,GS,MS,C,SCHW,V,MA,XOM,CVX,COP,SLB,GE,CAT,HON,UNP,BA,RTX,DE,LIN,FCX,NEM,NEE,DUK,PLD,AMT';
   // ── looks: screen themes (the frame and the chart's own background, axes and lower pane) and candle colors
   const TH = (name, frame, surf, surf2, surf3, chart, lower, axis, line, line2, bd, hdr, tool, inp, inp2, row, knob, nbar, grid) =>
-    ({ name, css: { frame, surf, surf2, surf3, chart, line, line2, bd, hdr, tool, inp, inp2, row, knob, nbar }, chart: { bg: chart, lower, axis, grid, sep: line2 } });
+    ({ name, css: { frame, surf, surf2, surf3, chart, line, line2, bd, hdr, tool, inp, inp2, row, knob, nbar }, chart: { bg: chart, lower, axis, grid, sep: line2, axisTxt: '#cfcfcf', glow: false } });
+  // v1.30.73: the Blue theme: navy with a soft blue light in the middle of the chart, light-blue axis text, glowing averages
+  const BLUE_LOOK = { candles: 'glow', ma5Col: '#3d7bff', ma25Col: '#7fe3ff', maW: 1.5 };
   const THEMES = {
     gray: TH('Gray (TradingView gray)', '#393a3d', '#414347', '#4a4c51', '#55575d', '#464646', '#4b4b4b', '#3e3e3e', '#505257', '#5f6167', '#2f3033', '#333437', '#3e3f42', '#36373a', '#2f3033', '#45474c', '#5a5c62', '#34393d', 'rgba(255,255,255,0.055)'),
     charcoal: TH('Charcoal (TradingView dark)', '#1e222d', '#262b38', '#2e3445', '#3a4154', '#131722', '#171b26', '#1a1e29', '#2a2e39', '#363c4e', '#10131b', '#171b26', '#1a1e29', '#151924', '#11141c', '#2a2e39', '#434a5e', '#1c2433', 'rgba(255,255,255,0.05)'),
     black: TH('Black', '#0e0e10', '#17171a', '#1f1f23', '#2a2a2f', '#000000', '#08080a', '#0b0b0d', '#26262b', '#33333a', '#000000', '#0a0a0c', '#111114', '#141417', '#0b0b0d', '#222226', '#3a3a40', '#12161a', 'rgba(255,255,255,0.06)'),
     midnight: TH('Midnight blue', '#0f1a2b', '#15233a', '#1b2c47', '#243757', '#0b1424', '#0e182b', '#0c1527', '#213350', '#2c4166', '#08101c', '#0b1422', '#0e1828', '#0c1626', '#09111e', '#1d2d48', '#33486d', '#12233a', 'rgba(140,180,255,0.07)'),
     slate: TH('Slate', '#2b3138', '#333a42', '#3b434c', '#47505b', '#252b31', '#2a3037', '#22272d', '#3f4750', '#4c5560', '#1f2429', '#242a30', '#2e353c', '#262c32', '#20252a', '#3a424b', '#56606b', '#263540', 'rgba(255,255,255,0.055)'),
+    blue: Object.assign(TH('Blue (glow)', '#050d1c', '#0a1730', '#0e1f40', '#15295a', '#030915', '#050f24', '#040c1c', '#13285a', '#1b3878', '#02060f', '#061024', '#09162e', '#08142c', '#050e20', '#0f2552', '#2d5bd0', '#0a1d48', 'rgba(90,150,255,0.07)'), { look: 1 }),
     forest: TH('Forest', '#1d2622', '#24302b', '#2b3a33', '#35473f', '#16201b', '#1a2520', '#141c18', '#2e3d36', '#3a4c44', '#111814', '#18211c', '#1c2621', '#17201b', '#121a16', '#2a3832', '#41544b', '#1d2f2a', 'rgba(200,255,220,0.05)')
   };
+  Object.assign(THEMES.blue.chart, { axisTxt: '#9cc4ff', glow: true });
+  Object.assign(THEMES.blue.css, { txt: '#e3eeff', dim: '#9db8e6', faint: '#6f88b8' });
   // candles: body up / down, wick and edge up / down, and whether up candles are hollow
   const CANDLES = {
     bw: { name: 'White and black', up: '#ffffff', dn: '#000000', upW: '#f0f0f0', dnW: '#0d0d0d', edge: '#d0d0d0' },
@@ -2556,6 +2561,7 @@ const COIL_ENGINE = (function () {
     classic: { name: 'Green and red', up: '#4caf50', dn: '#f44336', upW: '#4caf50', dnW: '#f44336' },
     blue: { name: 'Blue and red', up: '#2962ff', dn: '#f23645', upW: '#2962ff', dnW: '#f23645' },
     orange: { name: 'Blue and orange', up: '#42a5f5', dn: '#ff9800', upW: '#42a5f5', dnW: '#ff9800' },
+    glow: { name: 'Blue glow (light and deep blue)', up: '#5ec8ff', dn: '#1f4fd6', upW: '#8ad8ff', dnW: '#3a6cf0' },
     cyan: { name: 'Cyan and magenta', up: '#00e5ff', dn: '#e040fb', upW: '#00e5ff', dnW: '#e040fb' },
     mono: { name: 'Light and dark gray', up: '#d1d4dc', dn: '#5d606b', upW: '#d1d4dc', dnW: '#8a8d96' },
     hollow: { name: 'Hollow up, filled down', up: '#26a69a', dn: '#ef5350', upW: '#26a69a', dnW: '#ef5350', hollow: true },
@@ -4625,6 +4631,12 @@ const COIL_ENGINE = (function () {
   const volCounts = () => !marketOpen() || minsIntoSession(Date.now()) >= VOL_MIN;
   const VOL_LVL = 2;
   const VOL_MEANT = 'Heavy volume has meant a bigger move coming, not which way: over 26 years, after a 2×+ day stocks moved 10–20% farther over the next 10 sessions than after a normal day, and a 2-ATR move came 55–62% of the time against 50–52%. The day\'s price action picks the side.';
+  // v1.30.73: a quoted row's (Big Market, an unscanned list, a ticker not scanned yet) 5/25 cross, while a cross sort is picked
+  function xsMini(sym) {
+    if (!xsOn()) return ''; const x = XS.res[sym], k = S.ui.railSort; if (!x || !isNum(xsVal(sym, k))) return '';
+    const up = x.dir === 1, tip = sym + ': the ' + (CSV().maType === 'ema' ? 'EMA' : 'SMA') + ' 5 crossed ' + (up ? 'up through' : 'down through') + ' the 25 on the 30-minute chart, ' + (x.ago === 0 ? (x.live ? 'on the bar still forming (not locked in until it closes)' : 'on the last bar') : x.ago + ' bar' + (x.ago === 1 ? '' : 's') + ' ago (closing ' + xsClock(x.t) + ')') + '. A ' + (up ? 'call' : 'put') + ' signal.';
+    return '<span class="vsg xsm ' + (up ? 'vsgu' : 'vsgd') + '" role="button" data-act="qx-tip" data-tip="' + esc(tip) + '" title="' + esc(tip) + '">' + (up ? '▲' : '▼') + ' ' + (x.ago === 0 && x.live ? 'now' : x.ago + 'b') + '</span>';
+  }
   function volTag(sym) {
     const x = rvolOf(sym); if (!(x >= VOL_LVL) || !volCounts()) return '';
     const d = dayMove(sym, S.scan.res[sym]).pct, q = S.quotes[sym] || {}, open = marketOpen();
@@ -4691,6 +4703,61 @@ const COIL_ENGINE = (function () {
       if (v) { OD[sym] = v; const ks = Object.keys(OD); if (ks.length > 400) ks.sort((p, q) => OD[p].at - OD[q].at).slice(0, ks.length - 400).forEach(k => delete OD[k]); store.set(KEY.od, OD); renderRail(); if (S.ui.page === 'wl') renderPage(); } }
     catch (e) { /* tried again in 20 minutes */ }
     finally { ODF.busy = false; }
+  }
+  // ── v1.30.73: the 5/25 cross on 30-minute bars, for the watchlist sort. Every ticker on your lists, a few at a time in
+  // the background while one of the three cross sorts is picked: re-read every 5 minutes in the session (the forming bar
+  // counts, so a cross shows as it happens), else once after the close. A cross counts for one session (13 bars): a 1–3 day
+  // hold wants a fresh turn, and one older than a day is already in the price.
+  const XS_WIN = 13, XS_SORTS = ['x525', 'x525u', 'x525d'];
+  const XS = { res: {}, busy: 0, tried: new Map(), at: 0, paintAt: 0 };
+  const xsOn = () => XS_SORTS.includes(S.ui.railSort);
+  // the newest 5/25 cross in the last XS_WIN bars: dir 1 up (calls), −1 down (puts); or none, with which side it's on now
+  function xsCalc(bars, kind) {
+    const c = bars.map(b => b.c), f = kind === 'ema' ? E.emaS : E.smaS, a = f(c, 5), b = f(c, 25), n = c.length;
+    if (n < 27 || !isNum(a[n - 1]) || !isNum(b[n - 1])) return null;
+    const side = (i) => (isNum(a[i]) && isNum(b[i]) ? Math.sign(a[i] - b[i]) : 0), gap = (a[n - 1] - b[n - 1]) / b[n - 1] * 100;
+    const out = { now: side(n - 1), gap: +gap.toFixed(2), px: c[n - 1], dir: 0, ago: null, t: null };
+    for (let i = n - 1; i >= Math.max(1, n - XS_WIN); i--) {
+      const s1 = side(i); if (!s1) continue;
+      let j = i - 1; while (j >= 0 && side(j) === 0) j--;
+      if (j >= 0 && side(j) && side(j) !== s1) { Object.assign(out, { dir: s1, ago: n - 1 - i, t: bars[i].t + 30 * 60e3 }); break; }
+    }
+    return out;
+  }
+  async function xsOne(sym) {
+    XS.tried.set(sym, Date.now());
+    try {
+      const raw = await T.bars(sym, '15min', ymdAgo(INTRA_DAYS), dayET(), 120e3, 0, false);
+      const bars = E.liveBar(await bvBars(sym, E.cleanBars(raw), 30, false), S.quotes[sym], 30, Date.now());
+      const v = xsCalc(bars, CSV().maType === 'ema' ? 'ema' : 'sma');
+      if (v) XS.res[sym] = Object.assign(v, { at: Date.now(), day: dayET(), live: marketOpen() });
+    } catch (e) { /* tried again in a minute */ }
+  }
+  const xsSyms = () => [...new Set(inTradeSyms().concat(scanListArr(), nsSyms(), mktArr()))].filter(s => !/^\$|^VIX$|^VX|\d{6}[CP]\d{8}$/.test(s));
+  function xsFill() {
+    if (!xsOn() || document.hidden || (S.scan && S.scan.busy) || !store.get(KEY.tradier, '')) return;
+    const now = Date.now(), open = marketOpen(), stale = (o) => !o || o.day !== dayET() || (open ? now - o.at > 5 * 60e3 : o.live);
+    const todo = xsSyms().filter(s => stale(XS.res[s]) && now - (XS.tried.get(s) || 0) > 60e3).slice(0, Math.max(0, 4 - XS.busy));
+    todo.forEach(s => { XS.busy++; xsOne(s).finally(() => { XS.busy--; XS.at = Date.now();
+      if (Date.now() - XS.paintAt > 1500 || !XS.busy) { XS.paintAt = Date.now(); renderRail(); if (S.ui.page === 'wl') renderPage(); } }); });
+  }
+  // what a row sorts by: the newest cross first (a bigger gap between the lines breaks a tie); the up or down sort keeps its side only
+  function xsVal(sym, key) {
+    const x = XS.res[sym]; if (!x || !x.dir || x.ago == null || x.ago >= XS_WIN) return NaN;
+    if ((key === 'x525u' && x.dir !== 1) || (key === 'x525d' && x.dir !== -1)) return NaN;
+    return (XS_WIN - x.ago) + Math.min(0.9, Math.abs(x.gap) / 10);
+  }
+  const xsClock = (ms) => { try { return new Date(ms).toLocaleTimeString('en-US', { timeZone: S.settings.tz || 'America/Los_Angeles', weekday: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
+  function xsTag(r, key) {
+    const t = (cls, txt, tip) => '<span class="fl st2 ' + cls + '" title="' + esc(tip) + '">' + esc(txt) + '</span>', x = XS.res[r.sym];
+    if (!x) return t('faint', '5/25 —', XS.tried.has(r.sym) ? 'No 30-minute bars yet' : 'Reading its 30-minute bars');
+    const kind = CSV().maType === 'ema' ? 'EMA' : 'SMA', side = x.now > 0 ? '5 over 25' : x.now < 0 ? '5 under 25' : 'level';
+    if (!isNum(xsVal(r.sym, key))) return t('faint', (x.now > 0 ? '5 > 25' : x.now < 0 ? '5 < 25' : '5 = 25') + ' · no cross',
+      'No ' + (key === 'x525u' ? 'upward ' : key === 'x525d' ? 'downward ' : '') + 'cross of the ' + kind + ' 5 and 25 on the 30-minute chart in the last session (13 bars). Now ' + side + ', ' + F.sn(x.gap, 2) + '% apart.');
+    const up = x.dir === 1, ago = x.ago === 0 ? (x.live ? 'now' : 'last bar') : x.ago + ' bar' + (x.ago === 1 ? '' : 's') + ' ago';
+    return t(up ? 'gc' : 'gp', (up ? '▲ 5/25 · ' : '▼ 5/25 · ') + ago,
+      'The ' + kind + ' 5 crossed ' + (up ? 'up through' : 'down through') + ' the 25 on the 30-minute chart' + (x.ago === 0 && x.live ? ' on the bar still forming: it isn\'t locked in until the bar closes' : ', bar closing ' + xsClock(x.t)) + '. A ' + (up ? 'call' : 'put') + ' signal. '
+      + 'The lines are ' + F.sn(x.gap, 2) + '% apart now.');
   }
   async function pcrFill() {
     if (PCF.busy || S.scan.busy || !S.ui.qonly || qcolK() !== 'pcr' || document.hidden || !store.get(KEY.tradier, '')) return;
@@ -9301,7 +9368,7 @@ const COIL_ENGINE = (function () {
   setInterval(() => { pcrFill().catch(() => {}); }, 3000);
   window.addEventListener('resize', () => { if (GXF.on) { clearTimeout(GXF.rz); GXF.rz = setTimeout(drawTerrain, 120); } });
   window.addEventListener('resize', () => { if (LB.full) { clearTimeout(LB.rz); LB.rz = setTimeout(lbFullDraw, 120); } });
-  setInterval(() => { try { idxFill(); } catch (e) { /* next time */ } try { odFill(); } catch (e) { /* next time */ } }, 2500);
+  setInterval(() => { try { idxFill(); } catch (e) { /* next time */ } try { odFill(); } catch (e) { /* next time */ } try { xsFill(); } catch (e) { /* next time */ } }, 2500);
   function pbStart() { setInterval(() => { if (PB.open && !document.hidden && !ptrDown) pbRender(); }, 30e3); setInterval(pbTick, 5e3); window.addEventListener('resize', () => { if (PB.open) { const cv = $('pbp') && $('pbp').querySelector('canvas[data-pb]'); if (cv) pbDraw(cv); } }); }
 
   // ── v1.24.4: BIG EARNINGS. The biggest companies' reports move the whole market (NVDA, MSFT, AAPL… are each several
@@ -10486,6 +10553,8 @@ const COIL_ENGINE = (function () {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     Object.assign(CC, chartColors());
     g.fillStyle = CC.bg; g.fillRect(0, 0, W, Hh);
+    if (CC.glow) { const rg = g.createRadialGradient(W * 0.5, Hh * 0.5, 0, W * 0.5, Hh * 0.5, Math.max(W, Hh) * 0.62);   // v1.30.73: the Blue theme's soft light
+      rg.addColorStop(0, 'rgba(28,78,190,0.34)'); rg.addColorStop(0.55, 'rgba(14,44,120,0.16)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, Hh); }
     if (!d) { CH.geo = null; chartMessage(g, W, Hh); drawOverlay(); return; }
     const bars = d.bars, nAll = bars.length, ov = S.ui.ov, cs = CSV();
     CST = {}; CH.evAt = null; CH.evHits = [];
@@ -10887,10 +10956,10 @@ const COIL_ENGINE = (function () {
   }
   function drawMA525(g, geo, d, i0, i1) {
     const cs = CSV(), M = ma525(d);
-    const line = (arr, col) => { g.save(); g.strokeStyle = col; g.lineWidth = +cs.maW || 1.5; g.lineJoin = 'round'; g.beginPath(); let on = false;
+    const line = (arr, col, k) => { g.save(); g.strokeStyle = col; g.lineWidth = (+cs.maW || 1.5) * (CC.glow ? k : 1); g.lineJoin = 'round'; if (CC.glow) { g.shadowColor = col; g.shadowBlur = k > 1 ? 14 : 5; } g.beginPath(); let on = false;
       for (let i = Math.max(0, i0 - 1); i <= Math.min(d.bars.length - 1, i1 + 1); i++) { if (!isNum(arr[i])) { on = false; continue; } const x = geo.x(i), y = geo.y(arr[i]); if (on) g.lineTo(x, y); else { g.moveTo(x, y); on = true; } }
       g.stroke(); g.restore(); };
-    line(M.b, cs.ma25Col || '#ff4081'); line(M.a, cs.ma5Col || '#40c4ff'); cst('ma525');
+    line(M.b, cs.ma25Col || '#ff4081', 2); line(M.a, cs.ma5Col || '#40c4ff', 1); cst('ma525');
   }
   function drawHmaLines(g, geo, d, i0, i1) {
     const cs = CSV(), H = d.H, col = (t) => (t === 1 ? CC.bullL : t === -1 ? CC.bearL : CC.neutL);
@@ -12853,6 +12922,14 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
 
   const LOGO = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3.2a9.8 9.8 0 1 0 9.8 9.8 7.6 7.6 0 1 0-7.6 7.6 5.4 5.4 0 1 0-5.4-5.4 3.2 3.2 0 1 0 3.2-3.2" fill="none" stroke="#00bcd4" stroke-width="2.2" stroke-linecap="round"/></svg>';
   // the screen theme: a class on COIL's root (its colors are CSS variables), the page behind it, and the chart redrawn
+  // v1.30.73: picking the Blue theme brings its look with it: the blue candles and the 5/25 averages on, in light blue
+  // and cyan. Each stays yours to change afterwards (Chart settings); picking another theme leaves them as they are.
+  function blueLook() {
+    S.settings.candles = BLUE_LOOK.candles; saveSettings();
+    Object.assign(S.ui.cs, { ma5Col: BLUE_LOOK.ma5Col, ma25Col: BLUE_LOOK.ma25Col, maW: BLUE_LOOK.maW });
+    if (S.ui.ov) S.ui.ov.ma = 1;
+    saveUI(); try { renderCS(); renderTools(); } catch (e) { /* not drawn yet */ }
+  }
   function applyTheme() {
     if (!root) return;
     const t = THEMES[S.settings.theme] ? S.settings.theme : 'gray';
@@ -13023,7 +13100,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
     cheap: 'with cheap options: cheapness 60 or more, read in the last 4 days', liqS: 'with liquid options (A or B)', move: 'that move 3% or more on a normal day',
     mktBoth: 'that went with SPY on 75% or more of its big up days and its big down days', mktUp: 'that rose on 75% or more of SPY\'s big up days', mktHi: 'that fell on 75% or more of SPY\'s big down days',
     mktLo: 'that held up on more than 45% of SPY\'s big down days', mktUpLo: 'that didn\'t rise on more than 45% of SPY\'s big up days', own: 'tagged Own: their ties to SPY and QQQ are both under 0.3', bdpZ: 'in a breadth zone now (the chart\'s red or green shading)', rvol: 'trading 2× their average day or more (on pace)', idxQ: 'tagged QQQ (they lean Nasdaq)', idxS: 'tagged SPY (they lean S&P, not tech)',
-    C: 'with calls graded A or B', P: 'with puts graded A or B', mark: 'you\'ve marked (green, gray or red)' };
+    C: 'with calls graded A or B', P: 'with puts graded A or B', x525: 'whose 5 and 25 crossed on the 30-minute chart in the last session', x525u: 'whose 5 crossed up through the 25 on the 30-minute chart in the last session', x525d: 'whose 5 crossed down through the 25 on the 30-minute chart in the last session', mark: 'you\'ve marked (green, gray or red)' };
   const onlyOn = () => !!S.ui.railOnly && !!SORT_MATCH[S.ui.railSort];
   function sortMatch(key, sym, r) {
     const ab = (x) => !!(x && (x.g === 'A' || x.g === 'B'));
@@ -13034,6 +13111,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
     if (key === 'bdpZ') return !!(r && !r.pending && r.bdp && r.bdp.z);
     if (key === 'idxS') return idxLean(sym) === 's';
     if (key === 'mark') return !!markOf(sym);
+    if (XS_SORTS.includes(key)) return isNum(xsVal(sym, key));
     if (!r || r.pending || r.err) return false;
     const u = r.mf && r.mf.up, d = r.mf && r.mf.dn, ok = (x) => !!(x && x.n >= 10);
     switch (key) {
@@ -13056,11 +13134,11 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
   function quoteOrder(L0, getR) {
     const ck = S.ui.railSort, L1 = onlyOn() ? L0.filter(x => sortMatch(ck, x, getR(x))) : L0;
     if (qsortDir()) return qsortSyms(L1, getR);
-    const v = CHG_SORT[ck] ? (x) => chgVal(x, null, ck) : ck === 'own' ? (x) => ownVal(x, getR(x)) : ck === 'rvol' ? (x) => rvolOf(x) : ck === 'idxQ' ? (x) => leanVal(x, 'q') : ck === 'idxS' ? (x) => leanVal(x, 's') : null;
+    const v = CHG_SORT[ck] ? (x) => chgVal(x, null, ck) : ck === 'own' ? (x) => ownVal(x, getR(x)) : ck === 'rvol' ? (x) => rvolOf(x) : ck === 'idxQ' ? (x) => leanVal(x, 'q') : ck === 'idxS' ? (x) => leanVal(x, 's') : XS_SORTS.includes(ck) ? (x) => xsVal(x, ck) : null;
     return v ? L1.map((x, i) => ({ x, i, v: v(x) })).sort((a, b) => (isNum(a.v) !== isNum(b.v) ? (isNum(a.v) ? -1 : 1) : isNum(a.v) && b.v !== a.v ? b.v - a.v : a.i - b.i)).map(o => o.x) : L1;
   }
   // ── the scanner rail
-  const RAIL_SORT = [['rank', 'Best setup'], ['dnPct', 'Down the most today (%)'], ['upPct', 'Up the most today (%)'], ['dnUsd', 'Down the most today ($)'], ['upUsd', 'Up the most today ($)'],
+  const RAIL_SORT = [['rank', 'Best setup'], ['x525', 'MA 5/25 cross, 30m: either way (newest first)'], ['x525u', 'MA 5/25 cross, 30m: up (calls)'], ['x525d', 'MA 5/25 cross, 30m: down (puts)'], ['dnPct', 'Down the most today (%)'], ['upPct', 'Up the most today (%)'], ['dnUsd', 'Down the most today ($)'], ['upUsd', 'Up the most today ($)'],
     ['comp', 'Coiled the most'], ['cheap', 'Cheapest options'], ['liqS', 'Liquid options (tightest spreads)'], ['move', 'Moves the most'], ['mktBoth', 'Market: follows it both ways'], ['mktUp', 'Market: follows it up the most'], ['mktHi', 'Market: follows it down the most'], ['mktLo', 'Market: holds up best when it falls'], ['mktUpLo', 'Market: rises least when it rises'], ['idxQ', 'Leans QQQ (QQQ first)'], ['idxS', 'Leans SPY (SPY first)'], ['own', 'Goes its own way (Own first)'], ['bdpZ', 'Breadth zone (newest first)'], ['rvol', 'Heavy volume (heaviest first)'], ['mark', 'Your lean (green, gray, red)'], ['C', 'Calls score'], ['P', 'Puts score'], ['az', 'A to Z']];
   // today's move, sorted by: the % or the $, most down or most up first
   const CHG_SORT = { dnPct: ['pct', -1], upPct: ['pct', 1], dnUsd: ['usd', -1], upUsd: ['usd', 1] };
@@ -13082,6 +13160,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
       const fr = cheapFresh(r), age = r.at ? Math.floor((Date.now() - r.at) / 864e5) : NaN, rf = isNum(r.ratioF) ? r.ratioF : r.ratio;
       return t(!fr ? 'faint' : r.cheap >= 60 ? 'lm' : r.cheap < 30 ? 'faint' : '', 'cheap ' + r.cheap.toFixed(0) + (isNum(rf) ? ' · IV ' + rf.toFixed(2) + '×' : '') + (fr ? '' : ' · ' + age + 'd old'),
         'Option cheapness, 0–100' + (isNum(rf) ? '; the options price ' + rf.toFixed(2) + '× the move the stock is likely to make (its last 10 and 60 days and its year\'s typical, blended' + (isNum(r.ratioF) ? '; any earnings move taken out' : '') + ')' : '') + (fr ? '' : '. Read ' + age + ' days ago: it sorts below the fresh ones until a scan reads it again')); }
+    if (XS_SORTS.includes(k)) return xsTag(r, k);
     if (k === 'rvol') { const x = rvolOf(r.sym); return isNum(x) ? t(x >= 4 ? 'gp' : x >= VOL_LVL ? 'lm' : x < 0.7 ? 'faint' : '', 'vol ' + F.n(x, x >= 10 ? 0 : 1) + '×', (marketOpen() ? 'On pace for ' : 'Traded ') + F.n(x, 1) + '× its average day. ' + VOL_MEANT) : t('faint', 'vol —', 'No volume figures yet'); }
     if (k === 'bdpZ') { const b = r.bdp; if (!b || b.z == null) return t('faint', 'zone —', 'Not read yet: scan again to read it');
       if (!b.z) return t('faint', 'no zone', 'Not in a breadth zone today (top ' + b.s + ', bottom ' + b.b + ' of ' + b.l + ' live)');
@@ -13110,7 +13189,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
     const tieUp = (r) => (r.mf && r.mf.up && r.mf.up.n >= 10 ? r.mf.up.s + (isNum(r.mf.up.c) ? Math.min(5, Math.max(0, r.mf.up.c)) / 100 : 0) : NaN);
     // both ways: the weaker side's share first (it has to follow on the up days AND the down days), then how far it goes
     const tieBoth = (r) => { const u = r.mf && r.mf.up, d = r.mf && r.mf.dn; if (!(u && d && u.n >= 10 && d.n >= 10)) return NaN; const cs = [u.c, d.c].filter(x => isNum(x) && x > 0); return Math.min(u.s, d.s) + (cs.length ? Math.min(5, cs.reduce((a, b) => a + b, 0) / cs.length) / 100 : 0); };
-    const val = (r) => key === 'mktHi' ? tieDn(r) : key === 'mktLo' ? (isNum(tieDn(r)) ? -tieDn(r) : NaN) : key === 'mktUp' ? tieUp(r) : key === 'mktUpLo' ? (isNum(tieUp(r)) ? -tieUp(r) : NaN) : key === 'mktBoth' ? tieBoth(r) : key === 'rank' ? rowRank(r) : key === 'fit' ? (rowFit(r) && rowFit(r).ok ? 1000 : 0) + rowRank(r) : key === 'comp' ? r.comp : key === 'cheap' ? (isNum(r.cheap) ? r.cheap - (cheapFresh(r) ? 0 : 1000) : NaN) : key === 'own' ? ownVal(r.sym, r) : key === 'rvol' ? rvolOf(r.sym) : key === 'bdpZ' ? (r.bdp && r.bdp.z ? 1000 - r.bdp.zn + (r.bdp.z === 'g' ? 0.5 : 0) : NaN) : key === 'idxQ' ? leanVal(r.sym, 'q') : key === 'idxS' ? leanVal(r.sym, 's') : key === 'mark' ? ({ g: 3, n: 2, r: 1 }[markOf(r.sym)] || NaN) : key === 'C' ? E.sideRank({ grade: r.C.g, total: r.C.t }) : key === 'P' ? E.sideRank({ grade: r.P.g, total: r.P.t })
+    const val = (r) => XS_SORTS.includes(key) ? xsVal(r.sym, key) : key === 'mktHi' ? tieDn(r) : key === 'mktLo' ? (isNum(tieDn(r)) ? -tieDn(r) : NaN) : key === 'mktUp' ? tieUp(r) : key === 'mktUpLo' ? (isNum(tieUp(r)) ? -tieUp(r) : NaN) : key === 'mktBoth' ? tieBoth(r) : key === 'rank' ? rowRank(r) : key === 'fit' ? (rowFit(r) && rowFit(r).ok ? 1000 : 0) + rowRank(r) : key === 'comp' ? r.comp : key === 'cheap' ? (isNum(r.cheap) ? r.cheap - (cheapFresh(r) ? 0 : 1000) : NaN) : key === 'own' ? ownVal(r.sym, r) : key === 'rvol' ? rvolOf(r.sym) : key === 'bdpZ' ? (r.bdp && r.bdp.z ? 1000 - r.bdp.zn + (r.bdp.z === 'g' ? 0.5 : 0) : NaN) : key === 'idxQ' ? leanVal(r.sym, 'q') : key === 'idxS' ? leanVal(r.sym, 's') : key === 'mark' ? ({ g: 3, n: 2, r: 1 }[markOf(r.sym)] || NaN) : key === 'C' ? E.sideRank({ grade: r.C.g, total: r.C.t }) : key === 'P' ? E.sideRank({ grade: r.P.g, total: r.P.t })
       : CHG_SORT[key] ? chgVal(r.sym, r, key) : key === 'chg' ? r.chg : key === 'az' ? r.sym : key === 'iv' ? r.ivW : key === 'ratio' ? -r.ratio : key === 'atr' ? r.atrPct : key === 'sqz' ? r.sqzBars : key === 'liq' ? -'ABCDE'.indexOf(r.liq) : key === 'liqS' ? (r.liqI && isNum(r.liqI.spr) && 'ABCDE'.includes(r.liq || '?') ? -('ABCDE'.indexOf(r.liq) + Math.min(r.liqI.spr, 0.99)) : NaN) : key === 'move' ? r.adrTyp : key === 'gex' ? (r.gex && isNum(r.gex.pct) ? -r.gex.pct : NaN) : rowRank(r);
     return rows.slice().sort((a, b) => {
       if (!!a.err !== !!b.err) return a.err ? 1 : -1;
@@ -13209,7 +13288,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
       const rs0 = list.map(s => by[s] || S.scan.res[s] || { sym: s, pending: true }), rs = onlyOn() ? rs0.filter(r => sortMatch(S.ui.railSort, r.sym, r)) : rs0, done = rs.filter(r => !r.pending && !(hide && S.settings.styleHide && rowFit(r) && !rowFit(r).ok));
       // by today's move, a ticker not scanned yet sorts in too (its quote is enough); one with no quote goes last
       if (qsortDir()) { const all = done.concat(rs.filter(r => r.pending)), m = {}; all.forEach(r => { m[r.sym] = r; }); return qsortSyms(all.map(r => r.sym), x => (m[x].pending ? S.scan.res[x] : m[x])).map(x => m[x]); }
-      if (CHG_SORT[S.ui.railSort] || ['rvol', 'own', 'idxQ', 'idxS', 'mark'].includes(S.ui.railSort)) return sortRows(done.concat(rs.filter(r => r.pending)), S.ui.railSort, -1);   // v1.30.51: quote- or tag-based: no scan needed
+      if (CHG_SORT[S.ui.railSort] || ['rvol', 'own', 'idxQ', 'idxS', 'mark'].concat(XS_SORTS).includes(S.ui.railSort)) return sortRows(done.concat(rs.filter(r => r.pending)), S.ui.railSort, -1);   // v1.30.51: quote- or tag-based: no scan needed
       return sortRows(done, S.ui.railSort, -1).concat(rs.filter(r => r.pending));
     };
     const ord = wlOrderFix(), shown = wlShownKeys(inSyms.length), hid = wlHidden();
@@ -13269,7 +13348,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
   // a watch-list row: its price and its day, and ✕ to take it off the list
   function nsItem(sym, k) {
     const q = S.quotes[sym] || {}, last = +q.last, ch = +q.change, pc = +q.change_percentage, on = S.cur && S.cur.sym === sym ? ' on' : '';
-    return '<div class="ri mkr nsr' + on + '" role="button" tabindex="0" data-act="load" data-t="' + esc(sym) + '"><span class="l1"><span class="s' + (ch > 0 ? ' up' : ch < 0 ? ' dn' : '') + '">' + esc(sym) + idxTag(sym) + volTag(sym) + '</span>'
+    return '<div class="ri mkr nsr' + on + '" role="button" tabindex="0" data-act="load" data-t="' + esc(sym) + '"><span class="l1"><span class="s' + (ch > 0 ? ' up' : ch < 0 ? ' dn' : '') + '">' + esc(sym) + idxTag(sym) + volTag(sym) + xsMini(sym) + '</span>'
       + '<span class="p">' + (last > 0 ? F.px(last) : '—') + '</span><span class="cg ' + (ch > 0 ? 'up' : ch < 0 ? 'dn' : 'dim') + '">' + (isNum(ch) ? cgTxt(ch, pc) : '') + '</span>' + qcolCell(sym, null)
       + '<button class="nsw' + (LST.wlMenu === sym ? ' open' : '') + '" data-act="wl-menu" data-t="' + esc(sym) + '" title="Move ' + esc(sym) + ' to another list" aria-label="Move ' + esc(sym) + '">☆</button>'
       + '<button class="nsx" data-act="wl-set" data-t="' + esc(sym) + '" data-l="" data-wl="' + esc(k || '') + '" data-from="' + esc(wlName(k)) + '" title="Take ' + esc(sym) + ' off ' + esc(wlName(k)) + '" aria-label="Remove ' + esc(sym) + '">✕</button></span>'
@@ -13278,7 +13357,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
   // a Big Market row: what it is, its price and its day
   function mktItem(sym) {
     const q = S.quotes[sym] || {}, last = +q.last, ch = +q.change, pc = +q.change_percentage, on = S.cur && S.cur.sym === sym ? ' on' : '';
-    return '<div class="ri mkr' + on + '" role="button" tabindex="0" data-act="load" data-t="' + esc(sym) + '"><span class="l1"><span class="s' + (ch > 0 ? ' up' : ch < 0 ? ' dn' : '') + '">' + esc(sym) + idxTag(sym) + volTag(sym) + '</span>'
+    return '<div class="ri mkr' + on + '" role="button" tabindex="0" data-act="load" data-t="' + esc(sym) + '"><span class="l1"><span class="s' + (ch > 0 ? ' up' : ch < 0 ? ' dn' : '') + '">' + esc(sym) + idxTag(sym) + volTag(sym) + xsMini(sym) + '</span>'
       + '<span class="p">' + (last > 0 ? F.px(last) : '—') + '</span><span class="cg ' + (ch > 0 ? 'up' : ch < 0 ? 'dn' : 'dim') + '">' + (isNum(ch) ? cgTxt(ch, pc) : '') + '</span>' + qcolCell(sym, S.scan.res[sym]) + '</span>'
       + (MKT_NAME[sym] ? '<span class="l2"><span class="nm faint">' + esc(MKT_NAME[sym]) + '</span></span>' : '') + extLine(sym) + paLine(sym) + '</div>';
   }
@@ -13461,7 +13540,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
     const q0 = S.quotes[r.sym], c0 = q0 ? +q0.change_percentage : NaN;
     if (r.pending || r.err) { const m0 = dayMove(r.sym, null), p0 = q0 && +q0.last > 0 ? +q0.last : NaN;
       return '<div class="ri' + on + '" role="button" tabindex="0" data-act="load" data-t="' + esc(r.sym) + '"><span class="l1">' + mk + '<span class="s' + (c0 > 0 ? ' up' : c0 < 0 ? ' dn' : '') + '">' + esc(r.sym) + idxTag(r.sym) + volTag(r.sym) + '</span><span class="p' + (isNum(p0) ? '' : ' faint') + '">' + (r.err ? '!' : isNum(p0) ? F.px(p0) : '') + '</span>' + (isNum(p0) && isNum(m0.pct) ? '<span class="cg ' + (m0.pct > 0 ? 'up' : m0.pct < 0 ? 'dn' : 'dim') + '">' + cgTxt(m0.usd, m0.pct) + '</span>' : '') + qcolCell(r.sym, S.scan.res[r.sym] || null) + '</span>'
-      + '<span class="l2"><span class="m" title="' + esc(r.err || '') + '">' + (r.err ? '<span class="pk st">' + esc(String(r.err).slice(0, 34)) + '</span>' : '<span class="faint">' + (LST.busy.has(r.sym) ? 'reading…' : 'not scanned') + '</span>') + '</span></span>' + extLine(r.sym) + paLine(r.sym) + rx + '</div>'; }
+      + '<span class="l2"><span class="m" title="' + esc(r.err || '') + '">' + (r.err ? '<span class="pk st">' + esc(String(r.err).slice(0, 34)) + '</span>' : (xsOn() ? xsTag(r, S.ui.railSort) : '<span class="faint">' + (LST.busy.has(r.sym) ? 'reading…' : 'not scanned') + '</span>')) + '</span></span>' + extLine(r.sym) + paLine(r.sym) + rx + '</div>'; }
     const q = S.quotes[r.sym], px = q && +q.last > 0 ? +q.last : r.spot, mv = dayMove(r.sym, r), chg = mv.pct, amt = mv.usd;
     const comp = isNum(r.comp) ? clamp(r.comp, 0, 100) : 0, col = stateCol(r.state), fit = rowFit(r), off = fit && !fit.ok, su = E.setupScore(r.state, r.comp, r.cheap);
     return '<div class="ri' + on + (off ? ' off' : '') + '" role="button" tabindex="0" data-act="load" data-t="' + esc(r.sym) + '" title="' + esc(r.sym + ': ' + (r.state || '') + ', compression ' + F.n(r.comp, 0) + ', cheapness ' + F.n(r.cheap, 0) + ' — setup ' + F.sn(su.pts, 0) + (su.both ? ' (coiled and cheap)' : '') + (off ? '\nNot your style: ' + fit.miss.map(x => x.txt).join('; ') : '')) + '">'
@@ -16616,7 +16695,8 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
       + '<li>The scan list starts with liquid optionable names. Add tickers in the box at the top of the scanner (several at once, with commas; Enter adds them and reads them right away), or with + next to it for the ticker on your desk. Hover a row and click × to take it off, with Undo for 20 seconds; Remove them clears every ticker outside your style. Settings → Scanner has the same, as chips, and a box to paste a whole list.</li></ul>'
       + '<h2>The desk</h2><ul><li><b>The chart</b> draws the script on daily bars (or 4H, 1H, 15m, 5m): the Hull ' + s.hmaLen + ' cloud (green, red or gray from its 5-bar slope past ±0.15%), the Zig Zag Dynamic legs (orange) with their extremity channels, colored by trend, the live channel extended to the right with its touch counters, pivot prices, rejection triangles and breach crosses; breadth shading, warning diamonds and BDP labels; the 20- and 90-day volume profile at the right edge with their POC, VAH and VAL; and your stock stop and target. Scroll to zoom. Drag to move the chart any way: back to the start of its history, out past the last bar for room on the right, and up or down (a few pixels up or down and the price scale holds where you put it). Drag the price axis to stretch or squeeze the prices, or scroll on it. Double-click the price axis to fit the prices again; double-click the chart (or ⟲) for the latest bars.</li>'
       + '<li><b>Bollinger Bands and the Keltner channel</b> (the BB/KC button): the BB as one gray cloud like TradingView\'s, turning the squeeze color (red) wherever it sits inside the Keltner channel; the Keltner, band lines and middle lines can be shown too, and their lengths, widths, colors and opacity in Chart settings. VolCX\'s squeeze reads its own fixed 20-bar bands, so changing these never changes the score.</li>'
-      + '<li><b>Colors</b>: six screen themes (Settings → Display, or the top of Chart settings), ten candle sets including hollow candles and your own colors for bodies and wicks, your own chart background, and the grid\'s strength.</li>'
+      + '<li><b>Colors</b>: seven screen themes (Settings → Display, or the top of Chart settings), ten candle sets including hollow candles and your own colors for bodies and wicks, your own chart background, and the grid\'s strength.</li>'
+      + '<li><b>Blue (glow)</b> theme: navy with a soft blue light behind the chart, light-blue text and the 5/25 averages glowing (the 25 thicker). Picking it also sets the Blue glow candles and turns the 5/25 on in light blue and cyan; change any of them after in Chart settings.</li>'
       + '<li><b>Trades you\'re in</b>: the letter grade is for a <i>new</i> entry (price, room to the target, fresh momentum), and it naturally slips once a trade works or time passes. So a ticker you hold shows its trade\'s <b>thesis</b> instead: <b>BROKEN</b> when the HMA turns against you, the stock closes through your structure stop, it closes through the GEX wall it was on the right side of at entry, earnings that weren\'t there at entry now land before expiration, or the window\'s IV falls 25% or more; <b>WATCH</b> for a gray HMA, a breadth signal against you, trading through the stop or wall but not closed there, the option near its stop, earnings you knew of, IV down 15–25%, past your hold, or 5 days or fewer left; <b>INTACT</b> otherwise. A break flashes once. A held ticker COIL hasn\'t read in 30 minutes is re-read during the session. Ask: did it drop for something that would make me exit anyway? If not, follow the stop.</li>'
       + '<li><b>Chain</b> (a tab beside Options): the full option chain for the ticker on your chart, every expiration, calls and puts side by side around the stock\'s price, or one side with bid, ask, mid, spread, delta, theta a day, IV, volume and open interest. Type another ticker in the tab to look at its chain without moving your chart; ↺ goes back. Quotes re-read every 20 seconds while the tab is open. Pick the columns with ⚙ Columns in the tab (or Settings → Option chain): mid, spread, delta, gamma, theta, IV, volume, open interest, last. Tap any contract to open its ticket, at any strike or expiration: it\'s priced against the same plan (the stock stop and target), and COIL says which of your Options filters it sits outside. The underlined ones are those COIL priced for your plan. From a ticker typed in the tab, that ticker goes on the chart first.</li>'
       + '<li><b>Positions</b> (the phone\'s first screen; Positions in the menu anywhere): everything you hold at Tradier with its live P/L, whatever opened it, and what rests on it. <b>Close</b> starts at the bid for all of it; tap Bid, Mid or Ask, − / + a tick, or fewer contracts. Sell asks for a second tap, then takes every order working to sell that contract off first (your OCO), each confirmed gone by Tradier, and puts in a day limit. While it works, each − / + or price tap changes it at Tradier at once, and the card says WORKING, ✓ FILLED or ✕ REJECTED with Tradier\'s reason. <b>Rest an OCO</b> puts a take-profit and a stop on a position that has none. <b>Open a trade</b> is COIL\'s contracts and ticket for any ticker.</li>'
@@ -16650,6 +16730,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
       + '<li><b>Session profiles and naked POCs</b> (4H, 1H, 30m): each day\'s own volume profile, its value area shaded and its POC across the day. A POC no later bar has traded through is naked: it runs to the right edge tagged nPOC with its date, and price tends to go back to it, so the last 10 sessions\' naked POCs join the levels as targets on their side. Chart settings → Volume profile turns them on or off.</li>'
       + '<li><b>Stars on levels</b> (★ to ★★★, small, after each level\'s label on the chart and in the Levels map): how much else sits on that price, within 0.2 of a daily ATR. Points by family, each family counted once (a second of the same family on the spot adds one): a call or put wall 2 (3 when its gamma is at least twice the next strike\'s), max gamma 2, the gamma flip 1; a 20- or 90-day POC 2, a value-area edge 1; a naked POC 1 (tested in the Backtest: they pull price no more than any level as far away); a supply/demand zone 2; a 52-week high or low 2, a 20-day one 1. Three points make ★★, five ★★★. It counts confluence; it isn\'t a tested hit rate (the naked-POC test in the Backtest is where that gets checked). Chart settings → Levels turns them off.</li>'
       + '<li><b>MA 5/25</b> (the chart\'s toolbar): the 5 and 25 moving averages, always as a pair, one tap for both: blue the 5, pink the 25, on the chart\'s own bars (5 and 25 days on the daily chart, 5 and 25 bars on the others), with their values at the top (5 over 25 or under). Simple by default; Chart settings → Moving averages 5 / 25 switches to exponential and sets the colors. In the tests (daily bars, three eras), a 5/25 cross didn\'t pick direction better than buying on any day; read it as trend context.</li><li><b>Your entries and exits on the chart</b>: on the ticker you traded, today\'s fills get a big arrow: <b>IN</b> (cyan, pointing up to the stock\'s price when you bought) and <b>OUT</b> (pointing down to its price when you sold; green on a gain, amber on a loss), each with the price and time, on every timeframe. They clear the next day. Chart settings → Your trades turns them off.</li><li><b>Automatic sales have a floor</b> (option stops, stock stops, the 12:45 cut-off, structure breaks): a quote whose spread is wider than 40% of its middle (3¢ at least) isn\'t trusted: it can\'t trip an option stop or move a trailing one, and you\'re told it\'s waiting. A sale goes out at the bid and follows it down, but never under its floor: 75% of the lower of the option\'s last trustworthy middle and its stop. Under that, it rests at the floor (it fills if the bid comes back) and you\'re told, on your phone too. Sell now still takes the bid. Sales from an option stop now say option stop, with its price.</li></ul>'
+      + '<li><b>MA 5/25 cross</b> (the watchlist Sort): three sorts read every ticker on your lists on the 30-minute chart: <i>either way</i> (newest cross first), <i>up (calls)</i> and <i>down (puts)</i>. A cross counts for one session (13 bars); each row says ▲ or ▼ and how many bars ago, and <i>now</i> means the bar still forming (not locked in until it closes). Re-read every 5 minutes in the session. Only matches keeps the crossers alone. Simple or exponential follows the chart\'s MA setting.</li>'
       + '<h2>The Edge Lab</h2><p>P/L → Edge Lab. Price history can\'t say whether an option trade pays, because Tradier keeps no old option prices, and the stock-only tests (26 years) found chart patterns, weekdays, gaps and day trades add almost nothing. What decides an option buyer\'s result is whether the option was cheap or dear for the move that came. So the lab measures that going forward, with real quotes and no money.</p>'
       + '<ul><li><b>Once a trading session</b> (the first time COIL is open after noon ET, or before the next open on the close\'s quotes) it reads your scan list, up to ' + LAB_MAX + ' tickers: the price, the at-the-money options\' implied vol against the vol the stock is likely to realize, the tested score\'s grade and the next earnings date.</li>'
       + '<li><b>The ideas</b>, one paper trade per idea per ticker at a time: tested-score calls (A or B), cheap-option calls (implied under ' + Math.round(LAB_CHEAP * 100) + '% of the vol it\'s likely to realize, the cheapness score\'s yardstick), a cheap straddle (a call and a put at the money, held ' + LAB_SH + ' sessions: cheapness alone, no direction), the earnings run-up (a straddle 5 to 10 sessions before a report, sold the session before it), the 4H HMA turn (from 1:30 PM ET, when the session\'s first 4-hour bar closes, a call wherever the HMA turned up on it, held 3 sessions: the Backtest\'s best row at 3 and 5 sessions, checked here with real option prices; read on the closing quotes if COIL wasn\'t open that afternoon), and the yardsticks: any call and any put, always one open on every ticker.</li>'
@@ -17005,7 +17086,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
       case 'rail-qext': S.ui.qext = S.ui.qext === false; saveUI(); renderRail(); if (S.ui.page === 'wl') renderPage(); break;
       case 'rail-qonly': S.ui.qonly = !S.ui.qonly; saveUI(); renderRail(); if (S.ui.page === 'wl') renderPage(); break;
       case 'rail-qsort': { const k = a.getAttribute('data-k') || 'col', d = qsortDir(); if (k !== qsKey() || !d) { S.ui.qsk = k; S.ui.qsort = -1; } else S.ui.qsort = d === -1 ? 1 : 0; saveUI(); renderRail(); if (S.ui.page === 'wl') renderPage(); break; }
-      case 'rail-sortk': S.ui.railSort = a.getAttribute('data-k'); S.ui.qsort = 0; saveUI(); renderRail(); if (S.ui.page === 'wl') renderPage(); break;
+      case 'rail-sortk': S.ui.railSort = a.getAttribute('data-k'); S.ui.qsort = 0; saveUI(); if (XS_SORTS.includes(S.ui.railSort)) xsFill(); renderRail(); if (S.ui.page === 'wl') renderPage(); break;
       case 'bfilter': S.ui.boardFilter = a.getAttribute('data-k'); saveUI(); renderPage(); break;
       case 'sw': { const k = a.getAttribute('data-k'); applySetting(k, !S.settings[k], trusted); break; }
       case 'test-token': testToken(); break;
@@ -17234,7 +17315,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
     if (el.matches('[data-id="labImp"]')) { labImport(el.files && el.files[0]); el.value = ''; return; }
     if (el.matches('[data-act="ctype"]')) { S.ui.ctype = el.value; saveUI(); chartDirty(); drawChartSoon(); return; }
     if (el.matches('[data-act="rail-qcol"]')) { S.ui.qcol = el.value; saveUI(); renderRail(); return; }
-    if (el.matches('[data-act="rail-sort"]')) { S.ui.railSort = el.value; S.ui.qsort = 0; saveUI(); renderRail(); if (S.ui.page === 'wl') renderPage(); if (['own', 'idxQ', 'idxS'].includes(el.value)) idxFill(); return; }
+    if (el.matches('[data-act="rail-sort"]')) { S.ui.railSort = el.value; S.ui.qsort = 0; saveUI(); renderRail(); if (S.ui.page === 'wl') renderPage(); if (['own', 'idxQ', 'idxS'].includes(el.value)) idxFill(); if (XS_SORTS.includes(el.value)) xsFill(); return; }
     if (el.hasAttribute('data-chn')) { const k = el.getAttribute('data-chn'); el.blur(); if (k === 'exp') { CHN.exp = el.value; CHN.opts = null; CHN.center = true; chnLoad(true); } else if (k === 'n') { CHN.n = +el.value || 0; } renderInsp(); return; }
     if (el.hasAttribute('data-cs')) { csChange(el, true, e.isTrusted); return; }
     if (el.matches('[data-id="pnlFrom"]')) { el.blur(); S.settings.pnlFrom = el.value || ''; cleanSettings(S.settings); saveSettings(); renderPage(); return; }
@@ -17309,7 +17390,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
     else s[k] = String(raw == null ? '' : raw);
     cleanSettings(s); saveSettings();
     if (k === 'tz') E.setDisplayZone(s.tz);
-    if (k === 'theme') applyTheme();
+    if (k === 'theme') { if (s.theme === 'blue' && prev !== 'blue') blueLook(); applyTheme(); }
     if (k === 'extShow') { if (s.extShow) extTick(); renderRail(); renderTop(); chartDirty(); drawChartSoon(); }
     if (k === 'candles') { chartDirty(); drawChartSoon(); }
     if (k === 'mtrOn' || k === 'lbOn') renderRail();
@@ -18555,7 +18636,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
     // the app's insides on the page's window — for the test harness, or with hc_coil_debug set in Tampermonkey storage.
     // In normal use nothing on the page can reach them (money-moving clicks still need your own events either way).
     if ((typeof GM_info === 'undefined' && !WEB) || store.get(KEY.debug, false) === true)
-      window.hcCOIL = { version: VERSION, state: S, tradeMarksOf, tmN: () => CH.tmN || 0, wlToggle, bvGet, bvBars, T, thesisOf, chartData: () => chartData(), anaTfk, MI, B1, b1Run, massHourly, b1Out, b1Moves, rvolOf, volShare, volShareNow, volWatch, VS, briefTrades, lbBrief, mdBrief, LAB, labSnap, labData, labSession, labTick, labH4, labStats, labImport, BT, btRun, lvVerdict, sqzInfo, sqzText, oddsBase, levelOdds, lvBrief, swBrief, lvVol, lvSplit, OD, odFill, odCalc, LV, lvBrief, lvAsk, lvWatch, lvSection, lvSyms, lvMap, lvParse, levelOdds, oddsBase, oddsVar, oddsEvents, sessEnd, spyStates, LVF, lvDraw, lvFor, lvReset, lvFullOpen, lvFullClose, lvZoom, lvPan, lvBars, PA, paAdd, paWatch, paStep, paSection, paLine, RQ, rtRefresh, QN, qNorm, mdAiAutoRun, mdAiSection, SW, swBrief, swAsk, swBig, LB, lbSample, lbCard, lbSyms, IDX, idxFill, idxCalc, idxLean, GXV, GXF, lbBrief, lbFullOpen, lbFullClose, lbBackfill, lbFullRender, lbSecGo, SEC_LISTS, LST, mdEcParse, mdEarnWatch, mdEarnNow, PB, pbOpen, pbRender, pbTick, pbClose, reconcile, soldProof, marketOpen, placeExits, ppAdjust, MD, mdWatch, mdLog, fedEvents, fedReact, fedLean, fedHeads, fedAsk, mdSumAt, mdSession, mdWhy, mdBrief, mdAsk, mdKeepHeads, insMday, scanTargets, wlSync, WLS, addToScan, wlSetScan, nsSyms, wlCustom, OX, ordersHtml, PRX, proxyRun, hedgeIdeas, DM, daySweep, brkSweep, brkCheck, dayBarsOf, brkLevel, brkLast5, brkAtr, BRK, dayClock, dayWatch, dayHold, dayTieOf, runSale, rowFit, engineCfg, DAYX, setMode, dayPlanFor, dayTradesN, daySession, DR, DTIP, GXV, drawTerrain, UPD, updCheck, BKX, bookRead, tieFor, PK, PLN, planFor, planNow, planCheck, planSweep, planAnswer, planRegimeNow, planTimes, saveTrades, EARN, TA, taBrief, TA_SYS, BR, brRun, MT, mtSweep, tieRead, openTrades, tradeCard, DR, CHN, chnLoad, chnSet, RL, rlRate, MK, ensureBasket, VW, watchPositions, WLS, wlsStatus, catchUp, BV, bvGet, bvPut, bvFlush, bvStats, refreshIntra, gradeChip, scanOne, gexExps, pickChainExps, saSweep, saRefresh, SA, openRiskUSD, backupUnder, WLS, wlSync, wlsMerge, alertCheck, EXT, extOf, extTick, E, CH, BK, NW, loadTicker, runScan, analyzeCur, render, ensureMarket, fastTick, slowTick, tradeWatch, openTrades, renderPage, newsRefresh, chartStats: () => CST, drawChart, chartCols: () => Object.assign({}, CC), candleSet, gxv: () => Object.assign({}, GXV), chartEvents, DR, thesisOf };
+      window.hcCOIL = { version: VERSION, state: S, XS, xsCalc, xsFill, chartColors, tradeMarksOf, tmN: () => CH.tmN || 0, wlToggle, bvGet, bvBars, T, thesisOf, chartData: () => chartData(), anaTfk, MI, B1, b1Run, massHourly, b1Out, b1Moves, rvolOf, volShare, volShareNow, volWatch, VS, briefTrades, lbBrief, mdBrief, LAB, labSnap, labData, labSession, labTick, labH4, labStats, labImport, BT, btRun, lvVerdict, sqzInfo, sqzText, oddsBase, levelOdds, lvBrief, swBrief, lvVol, lvSplit, OD, odFill, odCalc, LV, lvBrief, lvAsk, lvWatch, lvSection, lvSyms, lvMap, lvParse, levelOdds, oddsBase, oddsVar, oddsEvents, sessEnd, spyStates, LVF, lvDraw, lvFor, lvReset, lvFullOpen, lvFullClose, lvZoom, lvPan, lvBars, PA, paAdd, paWatch, paStep, paSection, paLine, RQ, rtRefresh, QN, qNorm, mdAiAutoRun, mdAiSection, SW, swBrief, swAsk, swBig, LB, lbSample, lbCard, lbSyms, IDX, idxFill, idxCalc, idxLean, GXV, GXF, lbBrief, lbFullOpen, lbFullClose, lbBackfill, lbFullRender, lbSecGo, SEC_LISTS, LST, mdEcParse, mdEarnWatch, mdEarnNow, PB, pbOpen, pbRender, pbTick, pbClose, reconcile, soldProof, marketOpen, placeExits, ppAdjust, MD, mdWatch, mdLog, fedEvents, fedReact, fedLean, fedHeads, fedAsk, mdSumAt, mdSession, mdWhy, mdBrief, mdAsk, mdKeepHeads, insMday, scanTargets, wlSync, WLS, addToScan, wlSetScan, nsSyms, wlCustom, OX, ordersHtml, PRX, proxyRun, hedgeIdeas, DM, daySweep, brkSweep, brkCheck, dayBarsOf, brkLevel, brkLast5, brkAtr, BRK, dayClock, dayWatch, dayHold, dayTieOf, runSale, rowFit, engineCfg, DAYX, setMode, dayPlanFor, dayTradesN, daySession, DR, DTIP, GXV, drawTerrain, UPD, updCheck, BKX, bookRead, tieFor, PK, PLN, planFor, planNow, planCheck, planSweep, planAnswer, planRegimeNow, planTimes, saveTrades, EARN, TA, taBrief, TA_SYS, BR, brRun, MT, mtSweep, tieRead, openTrades, tradeCard, DR, CHN, chnLoad, chnSet, RL, rlRate, MK, ensureBasket, VW, watchPositions, WLS, wlsStatus, catchUp, BV, bvGet, bvPut, bvFlush, bvStats, refreshIntra, gradeChip, scanOne, gexExps, pickChainExps, saSweep, saRefresh, SA, openRiskUSD, backupUnder, WLS, wlSync, wlsMerge, alertCheck, EXT, extOf, extTick, E, CH, BK, NW, loadTicker, runScan, analyzeCur, render, ensureMarket, fastTick, slowTick, tradeWatch, openTrades, renderPage, newsRefresh, chartStats: () => CST, drawChart, chartCols: () => Object.assign({}, CC), candleSet, gxv: () => Object.assign({}, GXV), chartEvents, DR, thesisOf };
   }
   boot();
 })();
