@@ -2511,7 +2511,7 @@ const COIL_ENGINE = (function () {
   const E = COIL_ENGINE, isNum = E.isNum, clamp = E.clamp;
   // how many tickers a list holds (the scan list, Ready, Top and your own lists)
   const LIST_MAX = 100;
-  const VERSION = '1.30.74';
+  const VERSION = '1.30.75';
 
   // ───────────────────────── storage ─────────────────────────
   const hasGM = typeof GM_getValue === 'function' && typeof GM_setValue === 'function';
@@ -2541,7 +2541,7 @@ const COIL_ENGINE = (function () {
   const TH = (name, frame, surf, surf2, surf3, chart, lower, axis, line, line2, bd, hdr, tool, inp, inp2, row, knob, nbar, grid) =>
     ({ name, css: { frame, surf, surf2, surf3, chart, line, line2, bd, hdr, tool, inp, inp2, row, knob, nbar }, chart: { bg: chart, lower, axis, grid, sep: line2, axisTxt: '#cfcfcf', glow: false } });
   // v1.30.73: the Blue theme: navy with a soft blue light in the middle of the chart, light-blue axis text, glowing averages
-  const BLUE_LOOK = { candles: 'glow', ma5Col: '#3d7bff', ma25Col: '#7fe3ff', maW: 1.5 };
+  const BLUE_LOOK = { candles: 'glow' };
   const THEMES = {
     gray: TH('Gray (TradingView gray)', '#393a3d', '#414347', '#4a4c51', '#55575d', '#464646', '#4b4b4b', '#3e3e3e', '#505257', '#5f6167', '#2f3033', '#333437', '#3e3f42', '#36373a', '#2f3033', '#45474c', '#5a5c62', '#34393d', 'rgba(255,255,255,0.055)'),
     charcoal: TH('Charcoal (TradingView dark)', '#1e222d', '#262b38', '#2e3445', '#3a4154', '#131722', '#171b26', '#1a1e29', '#2a2e39', '#363c4e', '#10131b', '#171b26', '#1a1e29', '#151924', '#11141c', '#2a2e39', '#434a5e', '#1c2433', 'rgba(255,255,255,0.05)'),
@@ -10191,7 +10191,7 @@ const COIL_ENGINE = (function () {
   const CS_DEF = {
     candleW: 72, grid: true, gridA: 100, lastLine: true, lastTag: true, lastW: 1, lastStyle: 'dot', lastA: 55,
     cUp: '#26a69a', cDn: '#ef5350', cUpW: '#26a69a', cDnW: '#ef5350', cHollow: false, bgOwn: false, bgCol: '#131722',
-    maType: 'sma', ma5Col: '#40c4ff', ma25Col: '#ff4081', maW: 1.5, maChip: true,
+    maType: 'sma', ma5Up: '#6ec6ff', ma5Dn: '#2f5fd8', ma25Up: '#19e3c8', ma25Dn: '#b86bff', maW: 1.5, maChip: true, maX: true, maXUp: '#3ee8ff', maXDn: '#ff5ca8',
     hmaFill: true, hmaFillA: 30, hmaLine: false, hmaLineW: 2, hmaEdges: false, hmaEdgeW: 1, hmaChip: true,
     zzLegs: true, zzLegW: 1.4, zzExt: true, zzExtW: 1, zzLive: true, zzLiveW: 1.6, zzLegStats: true, zzTouchN: true, zzLiveTouch: true,
     zzPiv: true, zzPivPx: true, zzRej: true, zzBreach: true, zzChip: true,
@@ -10220,7 +10220,8 @@ const COIL_ENGINE = (function () {
       ['bgOwn', 'Your own chart background', 'on', { tip: 'Off: the theme\'s' }], ['bgCol', 'Chart background', 'col', { dep: 'bgOwn' }],
       ['grid', 'Grid lines', 'on'], ['gridA', 'Grid strength', 'num', { min: 20, max: 400, step: 10, unit: '%', dep: 'grid' }], ['lastLine', 'Last price line', 'on'], ['lastW', 'Its thickness', 'num', { min: 0.5, max: 4, step: 0.5, unit: ' px', dep: 'lastLine' }], ['lastStyle', 'Its style', 'sel', { dep: 'lastLine', opts: [['dot', 'Dotted'], ['dash', 'Dashed'], ['long', 'Long dashes'], ['dashdot', 'Dash and dot'], ['solid', 'Solid']] }], ['lastA', 'Its strength', 'num', { min: 15, max: 100, step: 5, unit: '%', dep: 'lastLine' }], ['lastTag', 'Last price tag', 'on']] },
     { h: 'Moving averages 5 / 25', ov: 'ma', note: 'Always the pair: 5 and 25 bars of the chart you\'re on (5 and 25 days on the daily chart)', rows: [['maType', 'Kind', 'sel', { opts: [['sma', 'Simple (SMA)'], ['ema', 'Exponential (EMA)']] }],
-      ['ma5Col', 'The 5', 'col'], ['ma25Col', 'The 25', 'col'], ['maW', 'Thickness', 'num', { min: 0.5, max: 4, step: 0.5, unit: ' px' }], ['maChip', 'Their values at the top', 'on']] },
+      ['ma5Up', 'The 5, bull (over the 25)', 'col'], ['ma5Dn', 'The 5, bear (under the 25)', 'col'], ['ma25Up', 'The 25, bull (rising)', 'col'], ['ma25Dn', 'The 25, bear (falling)', 'col'],
+      ['maW', 'Thickness (the 25 twice it, glowing)', 'num', { min: 0.5, max: 4, step: 0.5, unit: ' px' }], ['maX', 'Mark the crosses', 'on'], ['maXUp', 'Cross up mark', 'col', { dep: 'maX' }], ['maXDn', 'Cross down mark', 'col', { dep: 'maX' }], ['maChip', 'Their values at the top', 'on']] },
     { h: 'Hull cloud', ov: 'hma', rows: [['hmaLen', 'Period', 'num', { set: 1, min: 5, max: 200, step: 1, tip: 'The score and the plan read the same HMA' }],
       ['hmaWidth', 'Cloud width (× ATR 14)', 'num', { set: 1, min: 0.1, max: 2, step: 0.05, tip: 'How far the cloud sits either side of the HMA, in ATRs. The Trade Score\'s HMA point (a close outside the cloud) and the plan\'s stop and target levels read the same cloud' }],
       ['hmaFill', 'Cloud fill', 'on'], ['hmaFillA', 'Cloud opacity', 'num', { min: 5, max: 80, step: 5, unit: '%', dep: 'hmaFill' }],
@@ -10954,12 +10955,38 @@ const COIL_ENGINE = (function () {
     const c = d.bars.map(b => b.c), f = k === 'ema' ? E.emaS : E.smaS;
     return (d.MA = { k, n: c.length, last: c[c.length - 1], a: f(c, 5), b: f(c, 25) });
   }
+  // v1.30.75: each line bull or bear, bar by bar: the 5 by its side of the 25 (over: bull), the 25 by its own direction
+  // (rising over the last 3 bars: bull). The 25 is drawn twice as thick and always glows; the crosses are marked.
   function drawMA525(g, geo, d, i0, i1) {
-    const cs = CSV(), M = ma525(d);
-    const line = (arr, col, k) => { g.save(); g.strokeStyle = col; g.lineWidth = (+cs.maW || 1.5) * (CC.glow ? k : 1); g.lineJoin = 'round'; if (CC.glow) { g.shadowColor = col; g.shadowBlur = k > 1 ? 14 : 5; } g.beginPath(); let on = false;
-      for (let i = Math.max(0, i0 - 1); i <= Math.min(d.bars.length - 1, i1 + 1); i++) { if (!isNum(arr[i])) { on = false; continue; } const x = geo.x(i), y = geo.y(arr[i]); if (on) g.lineTo(x, y); else { g.moveTo(x, y); on = true; } }
-      g.stroke(); g.restore(); };
-    line(M.b, cs.ma25Col || '#ff4081', 2); line(M.a, cs.ma5Col || '#40c4ff', 1); cst('ma525');
+    const cs = CSV(), M = ma525(d), D = CS_DEF, w = +cs.maW || 1.5, j0 = Math.max(0, i0 - 1), j1 = Math.min(d.bars.length - 1, i1 + 1);
+    const side = (i) => (isNum(M.a[i]) && isNum(M.b[i]) ? Math.sign(M.a[i] - M.b[i]) : 0);
+    const c5 = (i) => (side(i) < 0 ? cs.ma5Dn || D.ma5Dn : cs.ma5Up || D.ma5Up);
+    const c25 = (i) => { const k = Math.max(0, i - 3); return isNum(M.b[k]) && M.b[i] < M.b[k] ? cs.ma25Dn || D.ma25Dn : cs.ma25Up || D.ma25Up; };
+    // one path per run of a color, each run starting where the last one ended, so the line stays unbroken
+    const line = (arr, colOf, lw, blur) => { g.save(); g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round';
+      let col = null, px = NaN, py = NaN;
+      const end = () => { if (col) { g.strokeStyle = col; if (blur) { g.shadowColor = col; g.shadowBlur = blur; } g.stroke(); } };
+      for (let i = j0; i <= j1; i++) {
+        if (!isNum(arr[i])) { end(); col = null; continue; }
+        const x = geo.x(i), y = geo.y(arr[i]), c = colOf(i);
+        if (c !== col) { end(); g.beginPath(); if (col && isNum(px)) g.moveTo(px, py); else g.moveTo(x, y); col = c; }
+        g.lineTo(x, y); px = x; py = y;
+      }
+      end(); g.restore(); };
+    line(M.b, c25, w * 2, 12); line(M.a, c5, w, CC.glow ? 5 : 0);
+    if (cs.maX !== false) {
+      const bw = Math.max(4, Math.min(9, geo.bw || 6));
+      for (let i = Math.max(1, i0); i <= Math.min(d.bars.length - 1, i1); i++) {
+        const s1 = side(i); if (!s1) continue; let j = i - 1; while (j >= 0 && side(j) === 0) j--; if (j < 0 || !side(j) || side(j) === s1) continue;
+        const up = s1 > 0, col = up ? cs.maXUp || D.maXUp : cs.maXDn || D.maXDn, x = geo.x(i), b = d.bars[i];
+        g.save(); g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 8;
+        g.beginPath(); g.arc(x, geo.y(M.b[i]), 3.5, 0, Math.PI * 2); g.fill();      // where the lines meet
+        const ty = up ? geo.y(b.l) + 7 : geo.y(b.h) - 7, h = bw * 1.1;           // an arrow under the bar (up) or over it (down)
+        g.beginPath(); if (up) { g.moveTo(x, ty); g.lineTo(x - bw / 2 - 1, ty + h); g.lineTo(x + bw / 2 + 1, ty + h); } else { g.moveTo(x, ty); g.lineTo(x - bw / 2 - 1, ty - h); g.lineTo(x + bw / 2 + 1, ty - h); }
+        g.closePath(); g.fill(); g.restore();
+      }
+    }
+    cst('ma525');
   }
   function drawHmaLines(g, geo, d, i0, i1) {
     const cs = CSV(), H = d.H, col = (t) => (t === 1 ? CC.bullL : t === -1 ? CC.bearL : CC.neutL);
@@ -11586,7 +11613,7 @@ const COIL_ENGINE = (function () {
     if (cs.legSym) { x += tag(g, x, y, S.cur.sym + ' · ' + TFS[d.tf].lab, 'rgba(0,0,0,0.45)', '#fff', 'left', '700 11px ' + FONT + '') + 4; cst('legSym'); }
     // outside the regular session: where it trades now, up front (so it shows on a phone too), never over the candles
     if (cs.extLine) { const xh = extOf(S.cur.sym); if (xh) { x += tag(g, x, y, xh.kind + ' ' + F.px(xh.px) + '  ' + F.sn(xh.chg, 2) + ' (' + F.sp(xh.pct, 1) + ')', 'rgba(179,136,255,0.92)', '#140a26', 'left', '700 11px ' + FONT) + 4; cst('extChip'); } }
-    if (S.ui.ov.ma && cs.maChip !== false) { const M = ma525(d), e2 = d.bars.length - 1; if (isNum(M.a[e2]) && isNum(M.b[e2])) { const up = M.a[e2] > M.b[e2]; x += tag(g, x, y, (M.k === 'ema' ? 'EMA' : 'SMA') + ' 5 ' + F.px(M.a[e2]) + (up ? ' > ' : ' < ') + '25 ' + F.px(M.b[e2]), 'rgba(0,0,0,0.45)', up ? (cs.ma5Col || '#40c4ff') : (cs.ma25Col || '#ff4081'), 'left', '600 11px ' + FONT) + 6; } }
+    if (S.ui.ov.ma && cs.maChip !== false) { const M = ma525(d), e2 = d.bars.length - 1; if (isNum(M.a[e2]) && isNum(M.b[e2])) { const up = M.a[e2] > M.b[e2]; x += tag(g, x, y, (M.k === 'ema' ? 'EMA' : 'SMA') + ' 5 ' + F.px(M.a[e2]) + (up ? ' > ' : ' < ') + '25 ' + F.px(M.b[e2]), 'rgba(0,0,0,0.45)', up ? (cs.ma5Up || CS_DEF.ma5Up) : (cs.ma5Dn || CS_DEF.ma5Dn), 'left', '600 11px ' + FONT) + 6; } }
     if (S.ui.ov.hma && cs.hmaChip) x += tag(g, x, y, 'HMA ' + H.len + ' ' + (tr === 1 ? '▲' : tr === -1 ? '▼' : '◆') + ' ' + F.sn(H.slope[e], 2) + '%', tr === 1 ? 'rgba(0,200,0,0.55)' : tr === -1 ? 'rgba(220,0,0,0.55)' : 'rgba(128,128,128,0.6)', '#fff', 'left') + 4;
     const c = d.Z.cur;
     if (S.ui.ov.zz && cs.zzChip && c) x += tag(g, x, y, 'CHANNEL ' + F.sp(c.pct, 1) + ' (' + F.n(c.angle, 1) + '°) · ' + c.dur + ' bars · S ' + c.strength.toFixed(0), c.type === 'up' ? 'rgba(0,160,0,0.5)' : c.type === 'dn' ? 'rgba(200,0,0,0.5)' : 'rgba(110,110,110,0.6)', '#fff', 'left') + 4;
@@ -12926,7 +12953,6 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
   // and cyan. Each stays yours to change afterwards (Chart settings); picking another theme leaves them as they are.
   function blueLook() {
     S.settings.candles = BLUE_LOOK.candles; saveSettings();
-    Object.assign(S.ui.cs, { ma5Col: BLUE_LOOK.ma5Col, ma25Col: BLUE_LOOK.ma25Col, maW: BLUE_LOOK.maW });
     if (S.ui.ov) S.ui.ov.ma = 1;
     saveUI(); try { renderCS(); renderTools(); } catch (e) { /* not drawn yet */ }
   }
@@ -16705,7 +16731,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
       + '<h2>The desk</h2><ul><li><b>The chart</b> draws the script on daily bars (or 4H, 1H, 15m, 5m): the Hull ' + s.hmaLen + ' cloud (green, red or gray from its 5-bar slope past ±0.15%), the Zig Zag Dynamic legs (orange) with their extremity channels, colored by trend, the live channel extended to the right with its touch counters, pivot prices, rejection triangles and breach crosses; breadth shading, warning diamonds and BDP labels; the 20- and 90-day volume profile at the right edge with their POC, VAH and VAL; and your stock stop and target. Scroll to zoom. Drag to move the chart any way: back to the start of its history, out past the last bar for room on the right, and up or down (a few pixels up or down and the price scale holds where you put it). Drag the price axis to stretch or squeeze the prices, or scroll on it. Double-click the price axis to fit the prices again; double-click the chart (or ⟲) for the latest bars.</li>'
       + '<li><b>Bollinger Bands and the Keltner channel</b> (the BB/KC button): the BB as one gray cloud like TradingView\'s, turning the squeeze color (red) wherever it sits inside the Keltner channel; the Keltner, band lines and middle lines can be shown too, and their lengths, widths, colors and opacity in Chart settings. VolCX\'s squeeze reads its own fixed 20-bar bands, so changing these never changes the score.</li>'
       + '<li><b>Colors</b>: seven screen themes (Settings → Display, or the top of Chart settings), ten candle sets including hollow candles and your own colors for bodies and wicks, your own chart background, and the grid\'s strength.</li>'
-      + '<li><b>Blue (glow)</b> theme: navy with a soft blue light behind the chart, light-blue text and the 5/25 averages glowing (the 25 thicker). Picking it also sets the Blue glow candles and turns the 5/25 on in light blue and cyan; change any of them after in Chart settings.</li>'
+      + '<li><b>Blue (glow)</b> theme: navy with a soft blue light behind the chart, light-blue text and the 5/25 averages glowing (the 25 thicker). Picking it also sets the Blue glow candles and turns the 5/25 on; change either after in Chart settings.</li>'
       + '<li><b>Trades you\'re in</b>: the letter grade is for a <i>new</i> entry (price, room to the target, fresh momentum), and it naturally slips once a trade works or time passes. So a ticker you hold shows its trade\'s <b>thesis</b> instead: <b>BROKEN</b> when the HMA turns against you, the stock closes through your structure stop, it closes through the GEX wall it was on the right side of at entry, earnings that weren\'t there at entry now land before expiration, or the window\'s IV falls 25% or more; <b>WATCH</b> for a gray HMA, a breadth signal against you, trading through the stop or wall but not closed there, the option near its stop, earnings you knew of, IV down 15–25%, past your hold, or 5 days or fewer left; <b>INTACT</b> otherwise. A break flashes once. A held ticker COIL hasn\'t read in 30 minutes is re-read during the session. Ask: did it drop for something that would make me exit anyway? If not, follow the stop.</li>'
       + '<li><b>Chain</b> (a tab beside Options): the full option chain for the ticker on your chart, every expiration, calls and puts side by side around the stock\'s price, or one side with bid, ask, mid, spread, delta, theta a day, IV, volume and open interest. Type another ticker in the tab to look at its chain without moving your chart; ↺ goes back. Quotes re-read every 20 seconds while the tab is open. Pick the columns with ⚙ Columns in the tab (or Settings → Option chain): mid, spread, delta, gamma, theta, IV, volume, open interest, last. Tap any contract to open its ticket, at any strike or expiration: it\'s priced against the same plan (the stock stop and target), and COIL says which of your Options filters it sits outside. The underlined ones are those COIL priced for your plan. From a ticker typed in the tab, that ticker goes on the chart first.</li>'
       + '<li><b>Positions</b> (the phone\'s first screen; Positions in the menu anywhere): everything you hold at Tradier with its live P/L, whatever opened it, and what rests on it. <b>Close</b> starts at the bid for all of it; tap Bid, Mid or Ask, − / + a tick, or fewer contracts. Sell asks for a second tap, then takes every order working to sell that contract off first (your OCO), each confirmed gone by Tradier, and puts in a day limit. While it works, each − / + or price tap changes it at Tradier at once, and the card says WORKING, ✓ FILLED or ✕ REJECTED with Tradier\'s reason. <b>Rest an OCO</b> puts a take-profit and a stop on a position that has none. <b>Open a trade</b> is COIL\'s contracts and ticket for any ticker.</li>'
@@ -16738,7 +16764,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
       + '<li><b>The chart\'s timeframe</b>: switch the chart to 4H, 1H or 30m and the open ticker reads on those bars: the score, the stop, target and option plan (a 1–3 day hold), and breadth (RSI, equal weight against cap weight, strength against the market and the sector on the chart\'s bars; the basket\'s % above the 50-day, McClellan and new highs less lows carry the last session\'s). Option cheapness stays daily, because intraday bars miss the overnight gaps. The 20- and 90-day volume profiles are 20 and 90 days on every chart (the 30m chart\'s 90-day one from the kept hourly bars). Your scan, the rail\'s grades and setup alerts stay on Setup timeframe; 15m and 5m charts read on it too.</li>'
       + '<li><b>Session profiles and naked POCs</b> (4H, 1H, 30m): each day\'s own volume profile, its value area shaded and its POC across the day. A POC no later bar has traded through is naked: it runs to the right edge tagged nPOC with its date, and price tends to go back to it, so the last 10 sessions\' naked POCs join the levels as targets on their side. Chart settings → Volume profile turns them on or off.</li>'
       + '<li><b>Stars on levels</b> (★ to ★★★, small, after each level\'s label on the chart and in the Levels map): how much else sits on that price, within 0.2 of a daily ATR. Points by family, each family counted once (a second of the same family on the spot adds one): a call or put wall 2 (3 when its gamma is at least twice the next strike\'s), max gamma 2, the gamma flip 1; a 20- or 90-day POC 2, a value-area edge 1; a naked POC 1 (tested in the Backtest: they pull price no more than any level as far away); a supply/demand zone 2; a 52-week high or low 2, a 20-day one 1. Three points make ★★, five ★★★. It counts confluence; it isn\'t a tested hit rate (the naked-POC test in the Backtest is where that gets checked). Chart settings → Levels turns them off.</li>'
-      + '<li><b>MA 5/25</b> (the chart\'s toolbar): the 5 and 25 moving averages, always as a pair, one tap for both: blue the 5, pink the 25, on the chart\'s own bars (5 and 25 days on the daily chart, 5 and 25 bars on the others), with their values at the top (5 over 25 or under). Simple by default; Chart settings → Moving averages 5 / 25 switches to exponential and sets the colors. In the tests (daily bars, three eras), a 5/25 cross didn\'t pick direction better than buying on any day; read it as trend context.</li><li><b>Your entries and exits on the chart</b>: on the ticker you traded, today\'s fills get a big arrow: <b>IN</b> (cyan, pointing up to the stock\'s price when you bought) and <b>OUT</b> (pointing down to its price when you sold; green on a gain, amber on a loss), each with the price and time, on every timeframe. They clear the next day. Chart settings → Your trades turns them off.</li><li><b>Automatic sales have a floor</b> (option stops, stock stops, the 12:45 cut-off, structure breaks): a quote whose spread is wider than 40% of its middle (3¢ at least) isn\'t trusted: it can\'t trip an option stop or move a trailing one, and you\'re told it\'s waiting. A sale goes out at the bid and follows it down, but never under its floor: 75% of the lower of the option\'s last trustworthy middle and its stop. Under that, it rests at the floor (it fills if the bid comes back) and you\'re told, on your phone too. Sell now still takes the bid. Sales from an option stop now say option stop, with its price.</li></ul>'
+      + '<li><b>MA 5/25</b> (the chart\'s toolbar): the 5 and 25 moving averages, always as a pair, one tap for both, each colored bull or bear bar by bar: the 5 light blue over the 25 and darker blue under it; the 25 (thicker, always glowing) teal while it rises and violet while it falls. Each cross is marked: a dot where the lines meet and an arrow, cyan under the bar for a cross up, pink over it for a cross down. On the chart\'s own bars (5 and 25 days on the daily chart, 5 and 25 bars on the others), with their values at the top (5 over 25 or under). Simple by default; Chart settings → Moving averages 5 / 25 switches to exponential and sets the colors and the marks. In the tests (daily bars, three eras), a 5/25 cross didn\'t pick direction better than buying on any day; read it as trend context.</li><li><b>Your entries and exits on the chart</b>: on the ticker you traded, today\'s fills get a big arrow: <b>IN</b> (cyan, pointing up to the stock\'s price when you bought) and <b>OUT</b> (pointing down to its price when you sold; green on a gain, amber on a loss), each with the price and time, on every timeframe. They clear the next day. Chart settings → Your trades turns them off.</li><li><b>Automatic sales have a floor</b> (option stops, stock stops, the 12:45 cut-off, structure breaks): a quote whose spread is wider than 40% of its middle (3¢ at least) isn\'t trusted: it can\'t trip an option stop or move a trailing one, and you\'re told it\'s waiting. A sale goes out at the bid and follows it down, but never under its floor: 75% of the lower of the option\'s last trustworthy middle and its stop. Under that, it rests at the floor (it fills if the bid comes back) and you\'re told, on your phone too. Sell now still takes the bid. Sales from an option stop now say option stop, with its price.</li></ul>'
       + '<li><b>MA 5/25 cross</b> (the watchlist Sort): three sorts read every ticker on your lists on the 30-minute chart: <i>either way</i> (newest cross first), <i>up (calls)</i> and <i>down (puts)</i>. A cross counts for one session (13 bars); each row says ▲ or ▼ and how many bars ago, and <i>now</i> means the bar still forming (not locked in until it closes). Re-read every 5 minutes in the session. Only matches keeps the crossers alone. Simple or exponential follows the chart\'s MA setting. Also a column in the Full view (the column picker: <i>5/25 ×</i>): tap its chip once for ▲ calls first, again for ▼ puts first.</li>'
       + '<h2>The Edge Lab</h2><p>P/L → Edge Lab. Price history can\'t say whether an option trade pays, because Tradier keeps no old option prices, and the stock-only tests (26 years) found chart patterns, weekdays, gaps and day trades add almost nothing. What decides an option buyer\'s result is whether the option was cheap or dear for the move that came. So the lab measures that going forward, with real quotes and no money.</p>'
       + '<ul><li><b>Once a trading session</b> (the first time COIL is open after noon ET, or before the next open on the close\'s quotes) it reads your scan list, up to ' + LAB_MAX + ' tickers: the price, the at-the-money options\' implied vol against the vol the stock is likely to realize, the tested score\'s grade and the next earnings date.</li>'
