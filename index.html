@@ -2511,7 +2511,7 @@ const COIL_ENGINE = (function () {
   const E = COIL_ENGINE, isNum = E.isNum, clamp = E.clamp;
   // how many tickers a list holds (the scan list, Ready, Top and your own lists)
   const LIST_MAX = 100;
-  const VERSION = '1.30.73';
+  const VERSION = '1.30.74';
 
   // ───────────────────────── storage ─────────────────────────
   const hasGM = typeof GM_getValue === 'function' && typeof GM_setValue === 'function';
@@ -4710,7 +4710,7 @@ const COIL_ENGINE = (function () {
   // hold wants a fresh turn, and one older than a day is already in the price.
   const XS_WIN = 13, XS_SORTS = ['x525', 'x525u', 'x525d'];
   const XS = { res: {}, busy: 0, tried: new Map(), at: 0, paintAt: 0 };
-  const xsOn = () => XS_SORTS.includes(S.ui.railSort);
+  const xsOn = () => XS_SORTS.includes(S.ui.railSort) || (!!S.ui.qonly && qcolK() === 'x525');   // the sort, or the Full view's 5/25 column
   // the newest 5/25 cross in the last XS_WIN bars: dir 1 up (calls), −1 down (puts); or none, with which side it's on now
   function xsCalc(bars, kind) {
     const c = bars.map(b => b.c), f = kind === 'ema' ? E.emaS : E.smaS, a = f(c, 5), b = f(c, 25), n = c.length;
@@ -4733,7 +4733,7 @@ const COIL_ENGINE = (function () {
       if (v) XS.res[sym] = Object.assign(v, { at: Date.now(), day: dayET(), live: marketOpen() });
     } catch (e) { /* tried again in a minute */ }
   }
-  const xsSyms = () => [...new Set(inTradeSyms().concat(scanListArr(), nsSyms(), mktArr()))].filter(s => !/^\$|^VIX$|^VX|\d{6}[CP]\d{8}$/.test(s));
+  const xsSyms = () => [...new Set(inTradeSyms().concat(mktArr(), scanListArr(), nsSyms()))].filter(s => !/^\$|^VIX$|^VX|\d{6}[CP]\d{8}$/.test(s));
   function xsFill() {
     if (!xsOn() || document.hidden || (S.scan && S.scan.busy) || !store.get(KEY.tradier, '')) return;
     const now = Date.now(), open = marketOpen(), stale = (o) => !o || o.day !== dayET() || (open ? now - o.at > 5 * 60e3 : o.live);
@@ -13388,7 +13388,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
   }
   // v1.13.45: the $ % view's one extra column, yours to pick (the select by $ % / Full): relative volume (default),
   // the expected move, the last three days up or down, option cheapness, or none
-  const QCOLS = [['atr', 'ATR', 'ATR (14 days, gaps included): the average true range in dollars, its % of the price under it. The safer read for a stop'], ['adr', 'ADR', 'ADR (20 days): the average high-to-low range in dollars, its % of the price under it. How far it travels in a day'], ['rvol', 'Vol ×', 'Relative volume: today\'s volume against the stock\'s average, paced for the time of day'], ['em', '± Move', 'Expected move: the ± dollar move the options price in over the expiration you\'d trade (the stock\'s IV)'],
+  const QCOLS = [['x525', '5/25 ×', 'The 5/25 cross on the 30-minute chart in the last session (13 bars): ▲ the 5 crossed up through the 25 (calls), ▼ down (puts), and how many bars ago. Sort it: ▲ first, newest at the top; tap again for ▼ first'], ['atr', 'ATR', 'ATR (14 days, gaps included): the average true range in dollars, its % of the price under it. The safer read for a stop'], ['adr', 'ADR', 'ADR (20 days): the average high-to-low range in dollars, its % of the price under it. How far it travels in a day'], ['rvol', 'Vol ×', 'Relative volume: today\'s volume against the stock\'s average, paced for the time of day'], ['em', '± Move', 'Expected move: the ± dollar move the options price in over the expiration you\'d trade (the stock\'s IV)'],
     ['d3', '3 days', 'The last three days, each up (green) or down (red); today live'], ['mkt', 'Mkt tie', 'The market tie: how often the stock fell too on the days SPY fell 1% or more (two years). High = it goes down with the market; low = it has held up or gone its own way'], ['pcr', 'P/C', 'Put/call ratio: today\'s put volume over call volume in the options COIL read at the scan (open interest when nothing has traded yet). Over 1: more puts (hedging or bets on a drop); under 0.7: calls lead'], ['qt', 'Ticks', 'Quote trend: the last ten changes in the quote as they came in, newest on the right. Bright: the last price moved up (green) or down (red); dark: only the bid/ask moved'], ['cheap', 'Cheap', 'Option cheapness, 0–100 (100: options priced low against the stock\'s own moves)'], ['wk', '5-day', 'COIL\'s odds of where it closes 5 sessions out: Up or Down more than ¾ ATR, or Neutral within it. The likeliest shows, in its color; sorting ranks by up minus down (most bullish first, or most bearish)'], ['none', 'None', 'No extra column']];
   const qcolK = () => (QCOLS.some(x => x[0] === S.ui.qcol) ? S.ui.qcol : 'rvol');
   // which market days the Mkt tie column counts: the ones the Sort menu ranks by (down days unless you sort by the up days or both)
@@ -13411,8 +13411,8 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
   function qsRow() {
     const d = qsortDir(), cur = qsKey(), col = qcolK() === 'none' ? null : QCOLS.find(x => x[0] === qcolK())[1];
     const C = [['px', 'Price', 'the price'], ['usd', '$ chg', 'today\'s $ change'], ['pct', '% chg', 'today\'s % change']].concat(col ? [['col', col, col]] : []);
-    return '<div class="qsrow"><span>Sort</span>' + C.map(([k, l, w]) => { const on = d && cur === k, hl = k === 'usd' || k === 'pct' ? ['most up first', 'most down first'] : ['high to low', 'low to high'];
-      return '<button class="' + (on ? 'on' : '') + '" data-act="rail-qsort" data-k="' + k + '" aria-pressed="' + !!on + '" title="' + esc(on ? 'Sorted by ' + w + ', ' + (d === -1 ? hl[0] + '. Tap: ' + hl[1] : hl[1] + '. Tap: back to the usual order') : 'Sort every list by ' + w + ', ' + hl[0]) + '">' + esc(l) + (on ? (d === -1 ? ' ▼' : ' ▲') : '') + '</button>'; }).join('')
+    return '<div class="qsrow"><span>Sort</span>' + C.map(([k, l, w]) => { const on = d && cur === k, hl = k === 'usd' || k === 'pct' ? ['most up first', 'most down first'] : k === 'col' && qcolK() === 'x525' ? ['up crosses first (calls)', 'down crosses first (puts)'] : ['high to low', 'low to high'];
+      return '<button class="' + (on ? 'on' : '') + '" data-act="rail-qsort" data-k="' + k + '" aria-pressed="' + !!on + '" title="' + esc(on ? 'Sorted by ' + w + ', ' + (d === -1 ? hl[0] + '. Tap: ' + hl[1] : hl[1] + '. Tap: back to the usual order') : 'Sort every list by ' + w + ', ' + hl[0]) + '">' + esc(l) + (on ? (k === 'col' && qcolK() === 'x525' ? (d === -1 ? ' ▲ calls' : ' ▼ puts') : d === -1 ? ' ▼' : ' ▲') : '') + '</button>'; }).join('')
       // v1.22.6: the pre-market / after-hours line under each row, on or off
       + (S.settings.extShow ? (() => { const on = S.ui.qext !== false; return '<button class="qah' + (on ? ' on' : '') + '" data-act="rail-qext" aria-pressed="' + on + '" title="' + (on ? 'Pre-market and after-hours price, $ and % under each row (4:00–9:30 AM and 4:00–8:00 PM ET). Tap to hide' : 'Show the pre-market and after-hours price, $ and % under each row') + '">AH/PM</button>'; })() : '') + '</div>';
   }
@@ -13423,6 +13423,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
     const k = qcolK(), q = S.quotes[sym] || {};
     if (k === 'atr' || k === 'adr') { const v = rangeOf(sym, r)[k === 'atr' ? 'ap' : 'dp']; return isNum(v) ? v : NaN; }
     if (k === 'rvol') return rvolOf(sym);
+    if (k === 'x525') { const x = XS.res[sym]; return x && x.dir && x.ago != null && x.ago < XS_WIN ? x.dir * (XS_WIN + 1 - x.ago + Math.min(0.9, Math.abs(x.gap) / 10)) : NaN; }
     if (k === 'cheap') return r && isNum(r.cheap) ? r.cheap : NaN;
     if (k === 'wk') { const o = OD[sym]; return o ? o.up - o.dn : NaN; }
     if (k === 'em') { const iv = r && r.ivW, px = +q.last > 0 ? +q.last : r && r.spot, b = r && ((r.C && r.C.best) || (r.P && r.P.best)), dte = b && b.dte > 0 ? b.dte : ((+S.settings.dteMin || 14) + (+S.settings.dteMax || 30)) / 2;
@@ -13444,6 +13445,14 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
   function qcolCell(sym, r) {
     const k = qcolK(); if (!S.ui.qonly || k === 'none') return '';
     const q = S.quotes[sym] || {}, cell = (txt, cls, tip) => '<span class="qx' + (cls ? ' ' + cls : '') + '" role="button" data-act="qx-tip" data-tip="' + esc(sym + ': ' + tip) + '" title="' + esc(tip) + '">' + txt + '</span>';   // v1.13.46: a tap shows it (a phone has no hover)
+    if (k === 'x525') {
+      const x = XS.res[sym]; if (!x) return cell('—', 'faint', XS.tried.has(sym) ? 'No 30-minute bars yet' : 'Reading its 30-minute bars…');
+      const kind = CSV().maType === 'ema' ? 'EMA' : 'SMA';
+      if (!x.dir || x.ago == null || x.ago >= XS_WIN) return cell('—<small>' + (x.now > 0 ? '5 > 25' : x.now < 0 ? '5 < 25' : '') + '</small>', 'two faint', 'No cross of the ' + kind + ' 5 and 25 on the 30-minute chart in the last session (13 bars). The 5 is ' + (x.now > 0 ? 'over' : 'under') + ' the 25, ' + F.sn(x.gap, 2) + '% apart');
+      const up = x.dir === 1, now = x.ago === 0 && x.live;
+      return cell((up ? '▲ ' : '▼ ') + (now ? 'now' : x.ago + 'b') + '<small>' + (up ? 'calls' : 'puts') + '</small>', 'two ' + (up ? 'wku' : 'wkd'),
+        'The ' + kind + ' 5 crossed ' + (up ? 'up through' : 'down through') + ' the 25 on the 30-minute chart, ' + (now ? 'on the bar still forming (not locked in until it closes)' : x.ago === 0 ? 'on the last bar' : x.ago + ' bar' + (x.ago === 1 ? '' : 's') + ' ago (closing ' + xsClock(x.t) + ')') + '. A ' + (up ? 'call' : 'put') + ' signal; the lines are ' + F.sn(x.gap, 2) + '% apart now');
+    }
     if (k === 'rvol') {
       const v = +q.volume, av = avgVolOf(sym);
       if (!(v >= 0) || !(av > 0)) return cell('—', 'faint', 'No volume figures yet');
@@ -16730,7 +16739,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
       + '<li><b>Session profiles and naked POCs</b> (4H, 1H, 30m): each day\'s own volume profile, its value area shaded and its POC across the day. A POC no later bar has traded through is naked: it runs to the right edge tagged nPOC with its date, and price tends to go back to it, so the last 10 sessions\' naked POCs join the levels as targets on their side. Chart settings → Volume profile turns them on or off.</li>'
       + '<li><b>Stars on levels</b> (★ to ★★★, small, after each level\'s label on the chart and in the Levels map): how much else sits on that price, within 0.2 of a daily ATR. Points by family, each family counted once (a second of the same family on the spot adds one): a call or put wall 2 (3 when its gamma is at least twice the next strike\'s), max gamma 2, the gamma flip 1; a 20- or 90-day POC 2, a value-area edge 1; a naked POC 1 (tested in the Backtest: they pull price no more than any level as far away); a supply/demand zone 2; a 52-week high or low 2, a 20-day one 1. Three points make ★★, five ★★★. It counts confluence; it isn\'t a tested hit rate (the naked-POC test in the Backtest is where that gets checked). Chart settings → Levels turns them off.</li>'
       + '<li><b>MA 5/25</b> (the chart\'s toolbar): the 5 and 25 moving averages, always as a pair, one tap for both: blue the 5, pink the 25, on the chart\'s own bars (5 and 25 days on the daily chart, 5 and 25 bars on the others), with their values at the top (5 over 25 or under). Simple by default; Chart settings → Moving averages 5 / 25 switches to exponential and sets the colors. In the tests (daily bars, three eras), a 5/25 cross didn\'t pick direction better than buying on any day; read it as trend context.</li><li><b>Your entries and exits on the chart</b>: on the ticker you traded, today\'s fills get a big arrow: <b>IN</b> (cyan, pointing up to the stock\'s price when you bought) and <b>OUT</b> (pointing down to its price when you sold; green on a gain, amber on a loss), each with the price and time, on every timeframe. They clear the next day. Chart settings → Your trades turns them off.</li><li><b>Automatic sales have a floor</b> (option stops, stock stops, the 12:45 cut-off, structure breaks): a quote whose spread is wider than 40% of its middle (3¢ at least) isn\'t trusted: it can\'t trip an option stop or move a trailing one, and you\'re told it\'s waiting. A sale goes out at the bid and follows it down, but never under its floor: 75% of the lower of the option\'s last trustworthy middle and its stop. Under that, it rests at the floor (it fills if the bid comes back) and you\'re told, on your phone too. Sell now still takes the bid. Sales from an option stop now say option stop, with its price.</li></ul>'
-      + '<li><b>MA 5/25 cross</b> (the watchlist Sort): three sorts read every ticker on your lists on the 30-minute chart: <i>either way</i> (newest cross first), <i>up (calls)</i> and <i>down (puts)</i>. A cross counts for one session (13 bars); each row says ▲ or ▼ and how many bars ago, and <i>now</i> means the bar still forming (not locked in until it closes). Re-read every 5 minutes in the session. Only matches keeps the crossers alone. Simple or exponential follows the chart\'s MA setting.</li>'
+      + '<li><b>MA 5/25 cross</b> (the watchlist Sort): three sorts read every ticker on your lists on the 30-minute chart: <i>either way</i> (newest cross first), <i>up (calls)</i> and <i>down (puts)</i>. A cross counts for one session (13 bars); each row says ▲ or ▼ and how many bars ago, and <i>now</i> means the bar still forming (not locked in until it closes). Re-read every 5 minutes in the session. Only matches keeps the crossers alone. Simple or exponential follows the chart\'s MA setting. Also a column in the Full view (the column picker: <i>5/25 ×</i>): tap its chip once for ▲ calls first, again for ▼ puts first.</li>'
       + '<h2>The Edge Lab</h2><p>P/L → Edge Lab. Price history can\'t say whether an option trade pays, because Tradier keeps no old option prices, and the stock-only tests (26 years) found chart patterns, weekdays, gaps and day trades add almost nothing. What decides an option buyer\'s result is whether the option was cheap or dear for the move that came. So the lab measures that going forward, with real quotes and no money.</p>'
       + '<ul><li><b>Once a trading session</b> (the first time COIL is open after noon ET, or before the next open on the close\'s quotes) it reads your scan list, up to ' + LAB_MAX + ' tickers: the price, the at-the-money options\' implied vol against the vol the stock is likely to realize, the tested score\'s grade and the next earnings date.</li>'
       + '<li><b>The ideas</b>, one paper trade per idea per ticker at a time: tested-score calls (A or B), cheap-option calls (implied under ' + Math.round(LAB_CHEAP * 100) + '% of the vol it\'s likely to realize, the cheapness score\'s yardstick), a cheap straddle (a call and a put at the money, held ' + LAB_SH + ' sessions: cheapness alone, no direction), the earnings run-up (a straddle 5 to 10 sessions before a report, sold the session before it), the 4H HMA turn (from 1:30 PM ET, when the session\'s first 4-hour bar closes, a call wherever the HMA turned up on it, held 3 sessions: the Backtest\'s best row at 3 and 5 sessions, checked here with real option prices; read on the closing quotes if COIL wasn\'t open that afternoon), and the yardsticks: any call and any put, always one open on every ticker.</li>'
@@ -17314,7 +17323,7 @@ table.dayr{width:100%;border-collapse:collapse;display:table}table.dayr td{paddi
     if (el.tagName === 'SELECT') el.blur();
     if (el.matches('[data-id="labImp"]')) { labImport(el.files && el.files[0]); el.value = ''; return; }
     if (el.matches('[data-act="ctype"]')) { S.ui.ctype = el.value; saveUI(); chartDirty(); drawChartSoon(); return; }
-    if (el.matches('[data-act="rail-qcol"]')) { S.ui.qcol = el.value; saveUI(); renderRail(); return; }
+    if (el.matches('[data-act="rail-qcol"]')) { S.ui.qcol = el.value; saveUI(); renderRail(); if (el.value === 'x525') xsFill(); return; }
     if (el.matches('[data-act="rail-sort"]')) { S.ui.railSort = el.value; S.ui.qsort = 0; saveUI(); renderRail(); if (S.ui.page === 'wl') renderPage(); if (['own', 'idxQ', 'idxS'].includes(el.value)) idxFill(); if (XS_SORTS.includes(el.value)) xsFill(); return; }
     if (el.hasAttribute('data-chn')) { const k = el.getAttribute('data-chn'); el.blur(); if (k === 'exp') { CHN.exp = el.value; CHN.opts = null; CHN.center = true; chnLoad(true); } else if (k === 'n') { CHN.n = +el.value || 0; } renderInsp(); return; }
     if (el.hasAttribute('data-cs')) { csChange(el, true, e.isTrusted); return; }
