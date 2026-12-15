@@ -21,7 +21,7 @@
 // ==UserScript==
 // @name         H-C COIL — Trend & Structure Options Desk
 // @namespace    hyphen-c
-// @version      1.43.12
+// @version      1.43.13
 // @description  A chart-first desk for long calls and puts, built on Trend & Structure (HMA cloud, Zig Zag Dynamic channels, Breadth Divergence, VolCX) and its Trade Score with the 20/90-day volume profile. A scanner for coiled stocks with cheap 2–4 week options, a stop set on the stock from ATR, ADR and IV, position size from your risk, and trading through Tradier with take profit, a backup stop at Tradier and a stock-level stop it watches for you. Dealer gamma (GEX) levels and read, news and alerts like the cockpit's, and every part of the chart on or off.
 // @author       Hyphen-C
 // @match        file:///*hc-coil*.html
@@ -2688,7 +2688,7 @@ const COIL_ENGINE = (function () {
   const E = COIL_ENGINE, isNum = E.isNum, clamp = E.clamp;
   // how many tickers a list holds (the scan list, Ready, Top and your own lists)
   const LIST_MAX = 100;
-  const VERSION = '1.43.12';
+  const VERSION = '1.43.13';
 
   // ───────────────────────── storage ─────────────────────────
   const hasGM = typeof GM_getValue === 'function' && typeof GM_setValue === 'function';
@@ -12285,7 +12285,7 @@ const COIL_ENGINE = (function () {
     const sec = Math.max(0, Math.ceil((end - now) / 1000)), h = Math.floor(sec / 3600), mi = Math.floor(sec % 3600 / 60), ss = sec % 60, p2 = (v) => String(v).padStart(2, '0');
     const txt = (h ? h + ':' + p2(mi) : String(mi)) + ':' + p2(ss);
     if (el.textContent !== txt) el.textContent = txt;
-    const st = el.style; st.display = 'block'; st.left = (t.x + 2) + 'px'; st.top = (t.y + t.h / 2) + 'px'; st.background = t.bg; st.color = t.fg; st.fontSize = CH.small ? '7.5px' : '8.5px';   // v1.43.12: smaller
+    const st = el.style; st.display = 'block'; st.left = (t.x + 2) + 'px'; st.top = (t.y + t.h / 2) + 'px'; st.color = t.bg; st.fontSize = CH.small ? '7.5px' : '8.5px';   // v1.43.12: smaller; v1.43.13: no background, the text in the tag's color
     el.title = 'This ' + (m ? (TFS[dd.tf] || {}).lab + ' bar' : 'day\'s bar') + ' closes at ' + ptT(end);
   }
   function drawChart() {
@@ -14520,7 +14520,7 @@ body.dsplitting,body.dsplitting *{cursor:col-resize!important;user-select:none!i
 #hc-coil input.dcol{width:22px;height:22px;padding:0;border:0;background:transparent;cursor:pointer;margin:4px 0}
 .dt.lk{background:rgba(255,183,77,.22)!important;box-shadow:inset 0 0 0 1px var(--amber)}
 .chcv,.chov{position:absolute;left:0;top:0}
-.chbc{position:absolute;display:none;z-index:2;pointer-events:none;padding:0 3px;margin-top:1px;border-radius:2px;font-weight:600;line-height:10px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:0;opacity:.75;box-sizing:border-box;white-space:nowrap}
+.chbc{position:absolute;display:none;z-index:2;pointer-events:none;padding:0 3px;margin-top:1px;border-radius:2px;font-weight:600;line-height:10px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:0;opacity:.9;box-sizing:border-box;white-space:nowrap;background:transparent;text-shadow:0 0 2px rgba(0,0,0,.9),0 0 1px rgba(0,0,0,.9)}
 .chxd{position:absolute;display:none;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;pointer-events:none;z-index:2;background:var(--xc,#ff5ca8);box-shadow:0 0 6px 2px var(--xc,#ff5ca8),0 0 16px 5px var(--xc,#ff5ca8);animation:xdThrob 1.3s ease-in-out infinite}
 .chxd::after{content:'';position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--xc,#ff5ca8);animation:xdRing 1.3s ease-out infinite}
 @keyframes xdThrob{0%,100%{transform:scale(.8);filter:brightness(1)}50%{transform:scale(1.2);filter:brightness(1.35)}}
